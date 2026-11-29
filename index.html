@@ -477,6 +477,27 @@ html{touch-action:manipulation}
 input[type=range].volume{width:100%;accent-color:var(--argent2)}
 .lecs .rdv .p{white-space:pre-line}
 .lecs .rdv .d{font-family:var(--caps);font-size:calc(10px * var(--taille2));letter-spacing:2px;color:#aebbd8;margin-bottom:4px}
+/* ---------- Version 19 ---------- */
+/* Agenda au mois : case dorée les jours de rendez-vous, un point blanc par rendez-vous */
+.case.arv{background:#a07a2ae0;border-color:#f3d58a;color:#fff}
+.case.arv .pts i{background:#fff;box-shadow:none}
+.case.arv.auj{box-shadow:0 0 0 2px #dfe5f3,0 0 14px #f3d58a66}
+.bascule button.on{background:var(--argent2);color:#0b1020 !important;-webkit-text-fill-color:#0b1020;font-weight:600}
+.agenda-fin{height:96px}
+/* Séance (fenêtre du rendez-vous) et vies antérieures */
+.fait-l{border:0.5px solid var(--trait);border-radius:14px;padding:4px 12px;background:#05070f80;margin-bottom:12px}
+.fait-l .ligne:last-child{border-bottom:0}
+.fait-l .li-p{white-space:pre-line}
+.vie{border:0.5px solid var(--trait);border-left:2px solid #f3d58a;border-radius:0 14px 14px 0;background:#0b1020c4;margin-bottom:12px;padding:14px 16px;display:block;width:100%;text-align:left;color:var(--texte)}
+.vie .vt{font-family:var(--serif);font-size:calc(22px * var(--taille2));color:#f3f5fb}
+.vie .vs{font-family:var(--caps);font-size:calc(10px * var(--taille2));letter-spacing:2px;text-transform:uppercase;color:#d9c08a;margin-top:3px}
+.vie .vl{margin-top:8px;font-size:calc(15px * var(--taille2));line-height:1.55;color:#cfd6e6;white-space:pre-line}
+.vie .vl b{font-family:var(--caps);font-weight:400;font-size:calc(10px * var(--taille2));letter-spacing:2px;text-transform:uppercase;color:#9fabc8;margin-right:6px}
+.reco{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.reco span{flex:0 0 38%;font-size:calc(15px * var(--taille2));color:#eef1f8;overflow:hidden;text-overflow:ellipsis}
+.reco span small{display:block;color:#aab4cc;font-size:calc(12px * var(--taille2))}
+.reco input{flex:1;min-width:0;background:#05070fcc;border:0.5px solid #c9d4ee44;border-radius:12px;padding:10px 12px;font-size:calc(15px * var(--taille2));color:#eef1f8;outline:none}
+.pers .pv{margin-top:6px;color:#d9c08a;font-size:calc(14px * var(--taille2));line-height:1.5}
 </style>
 </head>
 <body>
@@ -1590,6 +1611,9 @@ function migrer() {
     for (const l of LECONS_SEANCE_V18) if (!D.leconsSeance.some(x => x.id === l.id)) D.leconsSeance.push({ ...l });
     D.version = 18; enregistrer();
   }
+  // Version 19 : un identifiant pour chaque personnage (lien avec ses vies), la liste des vies
+  for (const c of D.clients || []) { for (const x of c.personnes || []) if (!x.id) x.id = uid(); if (!Array.isArray(c.vies)) c.vies = []; }
+  if (D.version < 19) { D.version = 19; enregistrer(); }
   if (!D.son || typeof D.son !== 'object') D.son = SON_DEFAUT();
   for (const [k, v] of Object.entries(SON_DEFAUT())) if (D.son[k] === undefined) D.son[k] = v;
   if (!Array.isArray(D.musiques)) D.musiques = [];
@@ -2459,12 +2483,11 @@ function changerVitesse(d) {
   majLecteur();
 }
 // Le doigt sur l'écran : le défilement attend, puis reprend tout seul quand on lâche.
-// Une simple touche sur le texte : pause ou reprise.
+// Un double appui sur le texte : pause ou reprise.
 let derniereTouche = null;
 document.addEventListener('touchstart', e => {
   if (!pageLecture()) return;
   lecture.doigt = true;
-  if (e.touches.length === 1) derniereTouche = derniereTouche && derniereTouche.fin ? derniereTouche : null;
   const t = e.touches[0];
   if (e.touches.length === 1) lecture.depart = { x: t.clientX, y: t.clientY, t: Date.now() }; else lecture.depart = null;
 }, { passive: true });
@@ -2481,11 +2504,15 @@ document.addEventListener('touchend', e => {
   if (!d || Date.now() - d.t > 300 || e.target.closest('button, a, input, textarea, select, .barre, .lecteur, #bulle, #enrpill')) { derniereTouche = null; return; }
   // Version 17 : en lecture simple, une touche en dehors du cadre fait comme la touche retour (jamais pendant une séance lancée)
   if (horsCadre(e.target) && !seanceLancee()) { e.preventDefault(); derniereTouche = null; if (lecture.on) arreterLecture(); retour(); return; }
-  // Version 15 : une simple touche sur le texte met en pause ou relance
+  // Version 19 : un double appui sur le texte met en pause ou relance (une seule touche ne fait plus rien)
   if (e.target.closest('[data-a]')) return;
-  basculerLecture();
-  toast(lecture.on ? 'Lecture' : 'Pause');
   e.preventDefault();
+  const maintenant = Date.now(), dt = derniereTouche;
+  if (dt && maintenant - dt.t < 400 && Math.hypot(d.x - dt.x, d.y - dt.y) < 60) {
+    derniereTouche = null;
+    basculerLecture();
+    toast(lecture.on ? 'Lecture' : 'Pause');
+  } else derniereTouche = { t: maintenant, x: d.x, y: d.y };
 }, { passive: false });
 function horsCadre(el) {
   if (!el || !el.classList) return false;
@@ -2565,9 +2592,9 @@ function vueMois(iso) {
   for (let i = 0; i < dec; i++) h += '<div></div>';
   for (let j = 1; j <= nb; j++) {
     const k = y + '-' + pad(mo + 1) + '-' + pad(j), n = cpt[k] || 0;
-    h += '<button class="case' + (k === auj() ? ' auj' : '') + (new Date(y, mo, j).getDay() === 0 ? ' dim' : '') + '" data-a="voirjour" data-j="' + k + '"><span>' + j + '</span><span class="pts">' + '<i></i>'.repeat(Math.min(n, 3)) + '</span></button>';
+    h += '<button class="case' + (k === auj() ? ' auj' : '') + (new Date(y, mo, j).getDay() === 0 ? ' dim' : '') + (n ? ' arv' : '') + '" data-a="voirjour" data-j="' + k + '"><span>' + j + '</span><span class="pts">' + '<i></i>'.repeat(Math.min(n, 4)) + '</span></button>';
   }
-  return h + '</div><div class="astuce" style="margin-top:14px">Toucher un jour pour l\'ouvrir</div>';
+  return h + '</div><div class="astuce" style="margin-top:14px">Toucher un jour pour l\'ouvrir</div><div class="agenda-fin"></div>';
 }
 function vueAnnee(iso) {
   const d = versDate(iso), y = d.getFullYear(), cpt = compteParJour();
@@ -2632,6 +2659,7 @@ VUES.client = p => {
   h += '<div class="rangee" style="margin:14px 0"><button class="btn" data-a="personnes" data-id="' + c.id + '">Personnages (' + nbp + ')</button><button class="btn" data-a="nouveaurdv" data-client="' + c.id + '">+ Rendez-vous</button><button class="btn" data-a="nouvellenote" data-client="' + c.id + '">+ Note d\'honoraires</button></div>';
   h += '<button class="interrupteur' + (c.accordEnr ? ' on' : '') + '" data-a="accord" style="margin-bottom:14px"><span class="pt"></span><span>Accord pour l\'enregistrement : ' + (c.accordEnr ? 'oui' : 'non') + '</span></button>';
   h += '<button class="carte atelierc" data-a="preparer" data-id="' + c.id + '"><div class="int"><div class="sceau">✦</div><div><div class="nom">Préparer sa séance</div><div class="sous">Atelier · composer avec des briques</div></div><span class="fl">›</span></div></button>';
+  h += sectionVies(c);
   h += '<div class="etiquette">Séances</div>' + cartesSeances(c, rdvs, notes);
   return h + '</div>';
 };
@@ -2671,6 +2699,7 @@ const NOMS_PARTS = { induction: 'Induction', approf: 'Approfondissement', protoc
 const nomPart = (c, k) => k === 'protocole' ? (nomVoyage(c) || NOMS_PARTS[k]) : (brique(c[k]) || { nom: NOMS_PARTS[k] }).nom;
 const aPart = (c, k) => !!c && (k === 'protocole' ? voyageDe(c).length > 0 : !!(c[k] && brique(c[k])));
 function resumeNotes(x) {
+  if (x.type === 'libre') return '';
   if (x.type === 'technique') return etoilesTxt(x.note || 0);
   return ['induction', 'approf', 'protocole', 'retour'].filter(k => x.compo && (k === 'protocole' ? voyageDe(x.compo).length || x.compo.protocole : x.compo[k])).map(k => esc(nomPart(x.compo, k)) + ' ' + etoilesTxt((x.notes || {})[k] || 0)).join(' · ');
 }
@@ -2723,21 +2752,22 @@ function formRattacher() {
       c.historique = c.historique || [];
       c.historique.unshift(Object.assign({ id: uid(), date: r ? r.date : auj(), heure: r ? (r.heure || '') : '', rdvId: r ? r.id : '', type: estCompo ? 'compo' : 'technique', titre, techId: estCompo ? '' : id, compo: estCompo && c0 ? JSON.parse(JSON.stringify(c0)) : null, annotation: valeur('rannot') }, lireNotes(estCompo, c0)));
       if (id.startsWith('seance:')) { const [, cid, sid] = id.split(':'), cc = client(cid); if (cc) cc.seances = (cc.seances || []).filter(x => x.id !== sid); }
+      if (r) r.fait = true; // version 19 : une séance notée = rendez-vous honoré
       enregistrer(); fermer(); toast('Séance rattachée à ' + nomClient(c));
     }
   });
 }
-function formHistorique(c, x) {
-  const estCompo = x.type === 'compo';
+function formHistorique(c, x, apres) {
+  const estCompo = x.type === 'compo', libre = x.type === 'libre';
   const relancer = estCompo ? '<button class="btn" data-a="f-atelier">Reprendre dans l\'atelier</button>' : '';
   ouvrir(x.titre, '<div class="discret" style="text-align:center;margin:-10px 0 16px">' + esc(dateCourte(x.date)) + (x.heure ? ' · ' + esc(x.heure) : '') + '</div>' +
-    lignesNotes(estCompo, x.compo, x.notes, x.note) +
+    (libre ? '' : lignesNotes(estCompo, x.compo, x.notes, x.note)) +
     champ('rannot', 'Annotation', x.annotation || '', 'textarea') +
-    '<div style="display:grid;gap:10px;margin-top:6px"><button class="btn" data-a="f-refaire">Refaire cette séance</button>' + relancer + '</div>' +
+    (libre ? '' : '<div style="display:grid;gap:10px;margin-top:6px"><button class="btn" data-a="f-refaire">Refaire cette séance</button>' + relancer + '</div>') +
     boutonsForm(true), {
     etoile: etoileClic,
-    ok() { Object.assign(x, lireNotes(estCompo, x.compo), { annotation: valeur('rannot') }); enregistrer(); fermer(); rendre(); },
-    sup() { if (!confirm('Retirer cette séance de l\'historique ?')) return; c.historique = c.historique.filter(h => h.id !== x.id); enregistrer(); fermer(); rendre(); },
+    ok() { Object.assign(x, libre ? {} : lireNotes(estCompo, x.compo), { annotation: valeur('rannot') }); enregistrer(); fermer(); rendre(); if (apres) apres(); },
+    sup() { if (!confirm('Retirer cette séance de l\'historique ?')) return; c.historique = c.historique.filter(h => h.id !== x.id); enregistrer(); fermer(); rendre(); if (apres) apres(); },
     refaire() {
       fermer();
       if (estCompo) { compo = JSON.parse(JSON.stringify(x.compo)); compo.clientId = c.id; garderCompo(); positions.compo = 0; aller('technique', { id: 'compo', terre: compo.face === 'terrestre' }); }
@@ -2753,7 +2783,7 @@ VUES.personnes = p => {
   const c = client(p.id); if (!c) return VUES.clients();
   const l = (c.personnes || []);
   return barre('Personnages') + '<div class="page"><div class="heros" style="margin-bottom:14px"><div class="surtitre">Personnages marquants</div><div class="titre" style="font-size:calc(38px * var(--taille2))">' + esc(nomClient(c)) + '</div><div class="discret">Par ordre d\'apparition dans sa vie</div></div>' +
-    (l.length ? l.map((x, i) => '<div class="pers" data-long="pers" data-i="' + i + '"><div class="num">' + (i + 1) + '</div><div style="flex:1;min-width:0" data-a="modifpers" data-i="' + i + '"><div><span class="pn">' + esc(x.prenom || 'Prénom') + '</span><span class="pl">' + esc(x.lien || '') + '</span></div>' + (x.caractere ? '<div class="pc">' + esc(x.caractere) + '</div>' : '') + '<div class="ps">En séance : ' + (x.seance ? '<span style="color:#dfe5f3">' + esc(x.seance) + '</span>' : '…') + '</div></div><div class="ordre"><button data-a="ordrepers" data-i="' + i + '" data-d="-1" aria-label="Monter">▲</button><button data-a="ordrepers" data-i="' + i + '" data-d="1" aria-label="Descendre">▼</button></div></div>').join('') : '<div class="vide">Aucun personnage pour l\'instant</div>') +
+    (l.length ? l.map((x, i) => '<div class="pers" data-long="pers" data-i="' + i + '"><div class="num">' + (i + 1) + '</div><div style="flex:1;min-width:0" data-a="modifpers" data-i="' + i + '"><div><span class="pn">' + esc(x.prenom || 'Prénom') + '</span><span class="pl">' + esc(x.lien || '') + '</span></div>' + (x.caractere ? '<div class="pc">' + esc(x.caractere) + '</div>' : '') + '<div class="ps">En séance : ' + (x.seance ? '<span style="color:#dfe5f3">' + esc(x.seance) + '</span>' : '…') + '</div>' + viesDuPers(c, x) + '</div><div class="ordre"><button data-a="ordrepers" data-i="' + i + '" data-d="-1" aria-label="Monter">▲</button><button data-a="ordrepers" data-i="' + i + '" data-d="1" aria-label="Descendre">▼</button></div></div>').join('') : '<div class="vide">Aucun personnage pour l\'instant</div>') +
     '<button class="btn large" style="margin-top:8px" data-a="ajoutpers">+ Ajouter un personnage</button></div>';
 };
 
@@ -2850,7 +2880,7 @@ VUES.reglages = () => {
     '<button class="btn large" data-a="modifconf" style="margin-bottom:10px">+ Ajouter une confusion</button>' +
     '<div class="etiquette">Mes coordonnées (notes d\'honoraires)</div>' + ch('nom', 'Nom') + ch('statut', 'Statut') + ch('activite', 'Activité') + ch('adresse', 'Adresse') + '<div class="deux">' + ch('siret', 'SIRET') + ch('tel', 'Téléphone') + '</div>' + ch('mail', 'Mail') + ch('tva', 'Mention TVA') +
     '<button class="btn plein large" data-a="sauveremetteur">Enregistrer mes coordonnées</button>' +
-    '<div class="discret" style="text-align:center;margin-top:30px">Entre Ciel et Terre · version 18</div></div>';
+    '<div class="discret" style="text-align:center;margin-top:30px">Entre Ciel et Terre · version 19</div></div>';
 };
 
 /* ---------- Fenêtres (formulaires) ---------- */
@@ -2929,19 +2959,172 @@ function formRdv(r, defauts) {
 
 function ficheRdv(r) {
   const c = client(r.clientId), p = prestation(r.prestationId);
-  ouvrir(nomClient(c),
-    '<div style="text-align:center;margin:-8px 0 18px;color:#cfd6e6;font-size:calc(17px * var(--taille2));line-height:1.7">' + esc(maj(dateLongue(r.date))) + '<br>' + esc(r.heure || '') + (r.duree ? ' → ' + finHeure(r.heure, r.duree) + ' (' + dureeTxt(r.duree) + ')' : '') + '<br>' + esc([p ? p.nom : '', r.lieu].filter(Boolean).join(' · ')) + (r.note ? '<br><i>' + esc(r.note) + '</i>' : '') + '</div>' +
-    '<div style="display:grid;gap:10px">' +
-    '<button class="btn" data-a="f-fait">' + (r.fait ? 'Marquer comme non honoré' : 'Marquer comme honoré') + '</button>' +
+  // Version 19 : la fenêtre montre ce qui a été fait pendant la séance, et permet de le noter après coup
+  const dansFiche = vue.v === 'client';
+  const faits = c ? (c.historique || []).filter(x => x.rdvId === r.id) : [];
+  const vies = c ? (c.vies || []).filter(v => v.rdvId === r.id) : [];
+  let h = '<div style="text-align:center;margin:-8px 0 6px;color:#cfd6e6;font-size:calc(17px * var(--taille2));line-height:1.7">' + esc(maj(dateLongue(r.date))) + '<br>' + esc(r.heure || '') + (r.duree ? ' → ' + finHeure(r.heure, r.duree) + ' (' + dureeTxt(r.duree) + ')' : '') + '<br>' + esc([p ? p.nom : '', r.lieu].filter(Boolean).join(' · ')) + (r.note ? '<br><i>' + esc(r.note) + '</i>' : '') + '</div>';
+  if (c) {
+    h += '<div class="etiquette">Ce qui a été fait</div>';
+    h += faits.length ? '<div class="fait-l">' + faits.map(x => { const rs = resumeNotes(x); return '<button class="ligne" data-a="f-histo" data-id="' + x.id + '"><span class="li-t">' + esc(x.titre) + '</span>' + (rs || x.annotation ? '<span class="li-p">' + [rs, x.annotation ? esc(x.annotation) : ''].filter(Boolean).join('<br>') + '</span>' : '') + '</button>'; }).join('') + '</div>' : '<div class="discret" style="margin-bottom:12px">Rien de noté pour cette séance.</div>';
+    h += '<button class="btn large" data-a="f-noter" style="margin-bottom:6px">+ Noter ce qui a été fait</button>';
+    h += '<div class="etiquette">Vies vues pendant cette séance</div>';
+    if (vies.length) h += vies.map(v => '<button class="vie" data-a="f-vie" data-id="' + v.id + '"><div class="vt">' + esc(titreVie(v)) + '</div>' + (v.identite ? '<div class="vl">' + esc(v.identite) + '</div>' : '') + '</button>').join('');
+    h += '<button class="btn large" data-a="f-ajoutvie" style="margin-bottom:6px">+ Ajouter une vie</button>';
+  }
+  h += '<div style="display:grid;gap:10px;margin-top:22px">' +
     '<button class="btn" data-a="f-note">Créer la note d\'honoraires</button>' +
-    '<button class="btn" data-a="f-client">Ouvrir la fiche client</button>' +
-    '<button class="btn" data-a="f-modif">Modifier</button>' +
-    '<button class="btn" data-a="f-annuler">Fermer</button></div>', {
-      fait() { r.fait = !r.fait; enregistrer(); fermer(); rendre(); },
-      note() { fermer(); brouillon = null; nouveauBrouillon({ rdv: r.id }); aller('nouvellenote', {}); },
-      client() { fermer(); aller('client', { id: r.clientId }); },
-      modif() { fermer(); formRdv(r); }
-    });
+    (dansFiche ? '' : '<button class="btn" data-a="f-client">Ouvrir la fiche client</button>') +
+    '<button class="btn" data-a="f-modif">Modifier le rendez-vous</button>' +
+    '<button class="btn" data-a="f-annuler">Fermer</button></div>';
+  const revenir = () => { const rr = D.rdv.find(x => x.id === r.id); if (rr) ficheRdv(rr); };
+  ouvrir(nomClient(c), h, {
+    histo(el) { const x = (c.historique || []).find(y => y.id === el.dataset.id); if (x) formHistorique(c, x, revenir); },
+    noter() { formNoterApres(r, revenir); },
+    vie(el) { const v = (c.vies || []).find(y => y.id === el.dataset.id); if (v) formVie(c, v, '', revenir); },
+    ajoutvie() { formVie(c, null, r.id, revenir); },
+    note() { fermer(); brouillon = null; nouveauBrouillon({ rdv: r.id }); aller('nouvellenote', {}); },
+    client() { fermer(); aller('client', { id: r.clientId }); },
+    modif() { fermer(); formRdv(r); }
+  });
+}
+
+/* ---------- Version 19 : noter une séance après coup ---------- */
+function formNoterApres(r, apres) {
+  const c = client(r.clientId); if (!c) return;
+  const opt = (v, t) => '<option value="' + v + '">' + esc(t) + '</option>';
+  const sp = c.seances || [];
+  const sel = '<option value="">— Choisir —</option>' +
+    (sp.length ? '<optgroup label="Séances préparées pour ' + esc(nomClient(c)) + '">' + sp.map(x => opt('s:' + x.id, x.titre)).join('') + '</optgroup>' : '') +
+    '<optgroup label="Parcours">' + tousParcours().map(x => opt('p:' + x.id, x.nom)).join('') + '</optgroup>' +
+    '<optgroup label="Techniques">' + ORDRE_CELESTE.filter(id => !D.caches['t:' + id] && TECHNIQUES[id]).map(id => opt('t:' + id, TECHNIQUES[id].nom)).join('') + '</optgroup>' +
+    '<optgroup label="Autre">' + opt('autre', 'Autre chose (écrire le titre)') + '</optgroup>';
+  let choix = null; // { type, titre, techId, c0, sid }
+  const lire = v => {
+    if (v.startsWith('s:')) { const x = sp.find(y => y.id === v.slice(2)); return x && { type: 'compo', titre: x.titre, c0: x.compo, sid: x.id }; }
+    if (v.startsWith('p:')) { const x = tousParcours().find(y => y.id === v.slice(2)); return x && { type: 'compo', titre: x.nom, c0: { face: x.face || 'celeste', induction: x.induction || '', approf: x.approf || '', voyage: (x.voyage || []).slice(), retour: x.retour || '', safe: !!x.safe } }; }
+    if (v.startsWith('t:')) { const id = v.slice(2); return TECHNIQUES[id] && { type: 'technique', titre: TECHNIQUES[id].nom, techId: id }; }
+    if (v === 'autre') return { type: 'libre' };
+    return null;
+  };
+  ouvrir('Noter la séance', '<div class="discret" style="text-align:center;margin:-10px 0 16px">' + esc(nomClient(c)) + ' · ' + esc(dateCourte(r.date)) + (r.heure ? ' · ' + esc(r.heure) : '') + '</div>' +
+    '<div class="champ"><label for="nfait">Ce qui a été fait</label><select id="nfait">' + sel + '</select></div>' +
+    '<div id="nnotes"></div>' +
+    champ('rannot', 'Annotation', '', 'textarea', 'placeholder="Ce qui a bien marché, ce qui a gêné, à refaire ou à changer…"') + boutonsForm(false), {
+    etoile: etoileClic,
+    ok() {
+      if (!choix) return toast('Choisis ce qui a été fait.');
+      let titre = choix.titre;
+      if (choix.type === 'libre') { titre = valeur('ntitre'); if (!titre) return toast('Écris un titre pour cette séance.'); }
+      const estCompo = choix.type === 'compo';
+      c.historique = c.historique || [];
+      c.historique.unshift(Object.assign({ id: uid(), date: r.date, heure: r.heure || '', rdvId: r.id, type: choix.type, titre, techId: choix.techId || '', compo: estCompo && choix.c0 ? JSON.parse(JSON.stringify(choix.c0)) : null, annotation: valeur('rannot') }, choix.type === 'libre' ? {} : lireNotes(estCompo, choix.c0)));
+      if (choix.sid) c.seances = (c.seances || []).filter(x => x.id !== choix.sid);
+      r.fait = true;
+      enregistrer(); fermer(); rendre(); toast('Séance notée');
+      if (apres) apres();
+    }
+  });
+  $('#nfait').addEventListener('change', e => {
+    choix = lire(e.target.value);
+    $('#nnotes').innerHTML = !choix ? '' : choix.type === 'libre' ? champ('ntitre', 'Titre', '', 'text', 'placeholder="Ex. : soin énergétique"')
+      : '<div class="etiquette" style="margin-top:6px">Comment ça a convenu</div>' + lignesNotes(choix.type === 'compo', choix.c0, {}, 0);
+  });
+}
+
+/* ---------- Version 19 : ses vies (vies antérieures explorées) ---------- */
+const titreVie = v => [v.epoque, v.lieu].filter(Boolean).join(' · ') || 'Vie sans titre';
+const viesDe = c => [...(c.vies || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+const persDe = (c, id) => (c.personnes || []).find(x => x.id === id);
+function reconnusDe(c, v) {
+  return Object.entries(v.reconnus || {}).filter(([id, t]) => t && persDe(c, id)).map(([id, t]) => { const x = persDe(c, id); return { nom: x.prenom || 'Personnage', lien: x.lien || '', t }; });
+}
+function carteVie(c, v) {
+  const l = (lab, t) => t ? '<div class="vl"><b>' + lab + '</b>' + esc(t) + '</div>' : '';
+  const rec = reconnusDe(c, v).map(x => x.nom + (x.lien ? ' (' + x.lien + ')' : '') + ' : ' + x.t).join('\n');
+  return '<button class="vie" data-a="vie" data-id="' + v.id + '"><div class="vt">' + esc(titreVie(v)) + '</div><div class="vs">' + (v.date ? 'Vue le ' + esc(dateCourte(v.date)) : 'Séance non précisée') + '</div>' +
+    l('Identité', v.identite) + l('Scènes', v.scenes) + l('Émotion', v.emotion) + l('Déblocage', v.deblocage) + l('Personnages reconnus', rec) + l('Autres personnages', v.autres) + '</button>';
+}
+function sectionVies(c) {
+  const l = viesDe(c);
+  return '<div class="etiquette">Ses vies</div>' + (l.length ? l.map(v => carteVie(c, v)).join('') : '<div class="discret" style="margin-bottom:12px">Aucune vie notée pour l\'instant.</div>') +
+    '<div class="rangee" style="margin:4px 0 14px"><button class="btn" data-a="ajoutvie" data-id="' + c.id + '">+ Ajouter une vie</button>' + (l.length ? '<button class="btn" data-a="pdfvies" data-id="' + c.id + '">Envoyer au client (PDF)</button>' : '') + '</div>';
+}
+function formVie(c, v, rdvId, apres) {
+  const x = v || {};
+  const rdvs = D.rdv.filter(r => r.clientId === c.id).sort((a, b) => (b.date + (b.heure || '')).localeCompare(a.date + (a.heure || '')));
+  const choisi = v ? (x.rdvId || '') : (rdvId != null ? rdvId : ((rdvs.find(r => r.date <= auj()) || {}).id || ''));
+  const sel = '<option value="">Séance non précisée</option>' + rdvs.map(r => '<option value="' + r.id + '"' + (r.id === choisi ? ' selected' : '') + '>' + esc(dateCourte(r.date) + (r.heure ? ' · ' + r.heure : '')) + '</option>').join('');
+  const pers = c.personnes || [];
+  const reco = pers.length ? '<div class="etiquette" style="margin-top:6px">Personnages de sa vie actuelle reconnus</div><div class="discret" style="margin:-4px 0 10px">Écrire qui il était dans cette vie. Laisser vide s\'il n\'y était pas.</div>' +
+    pers.map(p => '<div class="reco"><span>' + esc(p.prenom || 'Personnage') + (p.lien ? '<small>' + esc(p.lien) + '</small>' : '') + '</span><input id="vr-' + p.id + '" value="' + esc((x.reconnus || {})[p.id] || '') + '" placeholder="Ex. : son frère, soldat"></div>').join('') : '';
+  ouvrir(v ? 'Modifier la vie' : 'Nouvelle vie',
+    '<div class="champ"><label for="vrdv">Séance</label><select id="vrdv">' + sel + '</select></div>' +
+    '<div class="deux">' + champ('vepoque', 'Époque', x.epoque, 'text', 'placeholder="Ex. : vers 1300"') + champ('vlieu', 'Lieu', x.lieu, 'text', 'placeholder="Ex. : Égypte, un village"') + '</div>' +
+    champ('vident', 'Identité', x.identite, 'textarea', 'style="min-height:70px" placeholder="Nom, âge, homme ou femme, ce qu\'il faisait…"') +
+    champ('vscenes', 'Scènes importantes', x.scenes, 'textarea') +
+    champ('vemo', 'Émotion', x.emotion) +
+    champ('vdeb', 'Déblocage, compréhension', x.deblocage, 'textarea', 'style="min-height:70px"') +
+    reco +
+    champ('vautres', 'Autres personnages', x.autres, 'textarea', 'style="min-height:70px" placeholder="Ceux qu\'il n\'a pas reconnus"') +
+    boutonsForm(!!v), {
+    ok() {
+      const rid = valeur('vrdv'), r = D.rdv.find(y => y.id === rid);
+      const reconnus = {}; for (const p of pers) { const t = valeur('vr-' + p.id); if (t) reconnus[p.id] = t; }
+      const obj = { epoque: valeur('vepoque'), lieu: valeur('vlieu'), identite: valeur('vident'), scenes: valeur('vscenes'), emotion: valeur('vemo'), deblocage: valeur('vdeb'), autres: valeur('vautres'), reconnus };
+      if (!obj.epoque && !obj.lieu && !obj.identite && !obj.scenes) return toast('Indique au moins l\'époque, le lieu, l\'identité ou une scène.');
+      obj.rdvId = r ? r.id : ''; obj.date = r ? r.date : (x.date || auj());
+      c.vies = c.vies || [];
+      if (v) Object.assign(v, obj); else c.vies.push(Object.assign({ id: uid() }, obj));
+      enregistrer(); fermer(); rendre(); toast(v ? 'Vie modifiée' : 'Vie ajoutée');
+      if (apres) apres();
+    },
+    sup() { if (!confirm('Supprimer cette vie ?')) return; c.vies = (c.vies || []).filter(y => y.id !== x.id); enregistrer(); fermer(); rendre(); if (apres) apres(); }
+  });
+}
+// Fiche d'un personnage : les vies où il apparaît
+function viesDuPers(c, p) {
+  if (!p.id) return '';
+  const l = viesDe(c).filter(v => (v.reconnus || {})[p.id]);
+  return l.length ? '<div class="pv">' + l.map(v => esc(titreVie(v)) + ' : ' + esc(v.reconnus[p.id])).join('<br>') + '</div>' : '';
+}
+// PDF pour le client : seulement ses vies, jamais les étoiles ni les annotations
+function creerPDFVies(c) {
+  const e = D.emetteur, G = '0.42 0.43 0.46', N = '0.11 0.11 0.13', O = '0.55 0.45 0.35', pages = [];
+  let pg, y;
+  const nouvelle = () => { pg = { ops: [], traits: [], fonds: [] }; pages.push(pg); y = 780; };
+  const txt = (x, yy, s, taille, gras, couleur, ital) => pg.ops.push({ x, y: yy, t: s, taille, gras, couleur: couleur || N, ital });
+  const place = h => { if (y - h < 75) nouvelle(); };
+  nouvelle();
+  txt(60, y, 'Tes vies explorées', 20, true); y -= 20;
+  txt(60, y, nomClient(c) + ' · ' + dateCourte(auj()), 11, false, G, true); y -= 14;
+  pg.traits.push([60, y, 535, y, 0.6]); y -= 32;
+  const bloc = (lab, t) => {
+    if (!t) return;
+    const ls = []; for (const par of String(t).split('\n')) ls.push(...(par.trim() ? couper(par.trim(), 11, 460) : []));
+    place(18 + Math.min(ls.length, 3) * 15);
+    txt(76, y, lab.toUpperCase(), 8, false, O); y -= 14;
+    for (const l of ls) { place(15); txt(76, y, l, 11); y -= 15; }
+    y -= 6;
+  };
+  viesDe(c).forEach((v, i) => {
+    place(60);
+    txt(60, y, (i + 1) + '. ' + titreVie(v), 14, true); y -= 15;
+    if (v.date) { txt(76, y, 'Séance du ' + dateCourte(v.date), 9, false, G, true); y -= 18; } else y -= 4;
+    bloc('Qui tu étais', v.identite);
+    bloc('Les scènes importantes', v.scenes);
+    bloc('L\'émotion', v.emotion);
+    bloc('Ce qui s\'est débloqué', v.deblocage);
+    bloc('Les personnages', [...reconnusDe(c, v).map(x => x.nom + (x.lien ? ' (' + x.lien + ')' : '') + ' : ' + x.t), v.autres || ''].filter(Boolean).join('\n'));
+    y -= 14;
+  });
+  pages.forEach((p, i) => {
+    p.traits.push([60, 54, 535, 54, 0.3]);
+    p.ops.push({ x: 60, y: 40, t: [e.nom, e.activite, e.tel, e.mail].filter(Boolean).join(' · '), taille: 8, couleur: G });
+    const num = (i + 1) + ' / ' + pages.length;
+    p.ops.push({ x: 535 - largeur(num, 8), y: 40, t: num, taille: 8, couleur: G });
+  });
+  return assemblerPDF(pages, 'Tes vies explorées');
 }
 
 function formPers(c, i) {
@@ -2950,7 +3133,7 @@ function formPers(c, i) {
     '<div class="deux">' + champ('pprenom', 'Prénom', x.prenom) + champ('plien', 'Lien', x.lien, 'text', 'list="liens" placeholder="mère, frère, ami…"') + '</div><datalist id="liens">' + ['mère', 'père', 'grand-mère', 'grand-père', 'frère', 'sœur', 'conjoint', 'enfant', 'premier amour', 'amour', 'meilleur ami', 'meilleure amie', 'oncle', 'tante'].map(v => '<option value="' + v + '">').join('') + '</datalist>' +
     champ('pcar', 'Caractère', x.caractere, 'text', 'placeholder="quelques mots"') + champ('pseance', 'En séance', x.seance, 'textarea', 'style="min-height:70px" placeholder="Qui elle s\'est révélée être dans le monde spirituel…"') + boutonsForm(i != null), {
       ok() {
-        const obj = { prenom: valeur('pprenom'), lien: valeur('plien'), caractere: valeur('pcar'), seance: valeur('pseance') };
+        const obj = { id: x.id || uid(), prenom: valeur('pprenom'), lien: valeur('plien'), caractere: valeur('pcar'), seance: valeur('pseance') };
         if (!obj.prenom) return toast('Indique au moins un prénom.');
         c.personnes = c.personnes || [];
         if (i != null) c.personnes[i] = obj; else c.personnes.push(obj);
@@ -3247,6 +3430,9 @@ document.addEventListener('click', ev => {
     case 'voirjour': agenda.date = d.j; agenda.mode = 'jour'; return rendre();
     case 'nouveaurdv': return formRdv(null, { client: d.client });
     case 'rdv': { const r = D.rdv.find(x => x.id === d.id); return r && ficheRdv(r); }
+    case 'vie': { const c = client(vue.p.id), v = c && (c.vies || []).find(x => x.id === d.id); return v && formVie(c, v); }
+    case 'ajoutvie': { const c = client(d.id); return c && formVie(c, null); }
+    case 'pdfvies': { const c = client(d.id); if (!c) return; return partager(creerPDFVies(c), 'Tes-vies-' + SANS_ACCENT(nomClient(c)).replace(/[^A-Za-z0-9]+/g, '-') + '.pdf', 'Tes vies explorées', 'Bonjour, voici le récapitulatif de tes vies explorées en séance. Belle journée, ' + D.emetteur.nom.split(' ')[0] + '.'); }
     case 'nouveauclient': return formClient(null, c => aller('client', { id: c.id }));
     case 'client': { const c = client(d.id); if (c) { c.vu = new Date().toISOString(); enregistrer(); } return aller('client', { id: d.id }); }
     case 'modifclient': return formClient(client(d.id));
