@@ -132,6 +132,12 @@ button{cursor:pointer}
 .etape .orne{margin-bottom:20px;font-size:calc(9px * var(--taille2))}
 .dit{font-family:var(--serif);font-style:italic;font-size:calc(23px * var(--taille));line-height:1.65;color:#d9dfec;margin:0 0 14px;white-space:pre-line}
 .sousparti{font-family:var(--caps);font-size:calc(12px * var(--taille));letter-spacing:4px;color:#aebbd8;margin:22px 0 8px;text-transform:uppercase}
+.schema{margin-top:10px}
+.sch-c{border:0.5px solid #b9c7e655;border-radius:16px;padding:12px 16px 4px;background:#0b1020cc}
+.sch-t{font-family:var(--caps);letter-spacing:2px;text-transform:uppercase;color:var(--argent2);font-size:calc(13px * var(--taille));text-align:center;margin:0 0 8px}
+.sch-c .liste{margin-top:0}
+.sch-f{text-align:center;color:var(--argent);font-size:calc(24px * var(--taille));line-height:1;margin:6px 0}
+p.dit strong{font-weight:600;color:#fff}
 .consigne{font-size:calc(16px * var(--taille));color:#aab4cc;border-left:1.5px solid #b9c7e666;padding:4px 0 4px 12px;margin:0 0 16px;line-height:1.5}
 .questions{margin:6px 0 16px}
 .questions .titreq{display:flex;align-items:center;gap:10px;font-family:var(--caps);font-size:calc(10px * var(--taille2));letter-spacing:4px;color:#9fabc8;margin:8px 0 4px}
@@ -1087,7 +1093,7 @@ const LIAISONS = {
   escalier: "Devant toi, un escalier doux et sûr descend, avec une rampe sous ta main. Descends-le tranquillement, marche après marche… et à chaque marche, tu vas plus profondément en toi.\nTe voilà en bas, profondément détendu, parfaitement bien.",
   souffle: "Commence maintenant à respirer calmement, régulièrement, par le nez. Relie ton inspiration et ton expiration, sans pause entre les deux, comme une vague qui va et vient."
 };
-const TYPES = [['induction', 'Induction'], ['approf', 'Approfondissement'], ['passage', 'Passage'], ['protocole', 'Protocole'], ['apres', 'Après le protocole'], ['retour', 'Retour']];
+const TYPES = [['induction', 'Induction'], ['renfo', 'Renforcement'], ['approf', 'Approfondissement'], ['passage', 'Passage'], ['protocole', 'Protocole'], ['apres', 'Après le protocole'], ['retour', 'Retour']];
 // Version 16 : « Le voyage » enchaîne une ou plusieurs briques (passage, protocole, après), dans l'ordre choisi
 const TYPES_VOYAGE = ['passage', 'protocole', 'apres'];
 
@@ -1461,6 +1467,519 @@ BRIQUES.splice(BRIQUES.findIndex(b => b.type === 'approf'), 0,
 );
 const aplatir = (avant, etapes) => [avant, ...etapes].flatMap(e => [['sous', e.titre], ...e.b]);
 JEUX.push({ id: 'poignee', nom: 'La poignée de main', sous: 'Trois hochements · jeu ou début de séance légère', avant: POIGNEE_AVANT, etapes: POIGNEE });
+/* ---------- Version 21 : nouvelles briques et nouveaux jeux ---------- */
+// Écriture simple : ligne vide = nouveau paragraphe, « ? » question, ( ) consigne, « • » liste, « # » sous-titre
+function texte21(t) {
+  const b = []; let dit = [];
+  const vider = () => { if (dit.length) { b.push(['dit', dit.join('\n')]); dit = []; } };
+  let coupe = false;
+  for (const brut of String(t || '').split('\n')) {
+    const l = brut.trim();
+    if (!l) { vider(); coupe = true; continue; }
+    const prec = b[b.length - 1];
+    if (/^\?/.test(l)) { vider(); const q = l.replace(/^\?\s*/, ''); if (prec && prec[0] === 'q' && !coupe) prec[1].push(q); else b.push(['q', [q]]); }
+    else if (/^•/.test(l)) { vider(); const x = l.replace(/^•\s*/, ''); if (prec && prec[0] === 'liste' && !coupe) prec[1].push(x); else b.push(['liste', [x]]); }
+    else if (/^#/.test(l)) { vider(); b.push(['sous', l.replace(/^#\s*/, '')]); }
+    else if (/^\(.*\)$/.test(l)) { vider(); b.push(['consigne', l.slice(1, -1)]); }
+    else dit.push(l);
+    coupe = false;
+  }
+  vider();
+  return b;
+}
+const brique21 = (id, type, face, min, nom, src, texte) => ({ id, type, face, min, nom, src, etapes: [{ r: 'x', titre: nom, b: texte21(texte) }] });
+
+BRIQUES.splice(BRIQUES.findIndex(b => b.type === 'approf'), 0,
+  brique21('escalier20', 'induction', 'deux', 8, "La descente de l'escalier (20 marches)", 'Grande descente · hypnose profonde', `(Client allongé, yeux fermés.)
+
+# L'escalier
+Imagine, devant toi, un escalier… un bel escalier qui descend… Tu peux voir ses marches… sentir la rampe sous ta main… Il a vingt marches… et chaque marche t'emmène plus profond, à l'intérieur de toi… Je vais compter à partir de vingt, et à chaque chiffre, tu descends une marche…
+
+# La descente
+Vingt… tu poses le pied sur la première marche…
+Dix-neuf… ton corps commence à se relâcher…
+Dix-huit… ta respiration ralentit, d'elle-même…
+Dix-sept… chaque marche te porte un peu plus bas…
+Seize… tes épaules s'abandonnent…
+Quinze… tu descends à ton rythme, tranquillement…
+(Pause.)
+Quatorze… tes bras deviennent lourds…
+Treize… tes jambes aussi…
+Douze… les bruits autour s'éloignent… seule ma voix t'accompagne…
+Onze… plus profond…
+Dix… la moitié du chemin… et tu peux aller deux fois plus profond…
+(Pause.)
+Neuf… ton esprit s'apaise…
+Huit… les pensées passent, comme des nuages…
+Sept… de plus en plus profond…
+Six… tout ton corps repose…
+Cinq… encore plus profond…
+(Pause plus longue.)
+Quatre… presque en bas…
+Trois… très profond maintenant…
+Deux… tu laisses aller…
+Un… tu arrives en bas… dans un état profond, paisible…
+
+# En bas
+Te voilà tout en bas de l'escalier… profondément en toi… Ici, tout est calme… et à chaque respiration, tu t'installes encore un peu plus profond…
+(Pause. Enchaîner sur la brique suivante.)`),
+
+  brique21('saturation', 'renfo', 'deux', 6, 'La saturation', 'Confusion · saturer le conscient', `(Client allongé, yeux fermés. Débit régulier au début, puis de plus en plus lent et monotone. Laisser certaines phrases en suspens sans les reprendre. Dire chaque suggestion en gras plus lentement, d'une voix posée.)
+
+# Le mélange
+Tu peux sentir le poids de ta tête sur le coussin… et en même temps le contact de ton dos… et la main droite, qui n'est peut-être pas à la même température que la gauche… ou la gauche, qui est moins fraîche que la droite… **et tu descends un peu plus…** et le bruit le plus lointain… pendant que… et la lumière derrière tes paupières, qui change peut-être… ou peut-être pas… ta respiration… l'endroit où l'air entre… et l'endroit où il était avant d'entrer… **et chaque respiration t'emmène plus profond…**
+
+Et ce qui est à gauche maintenant était peut-être à droite avant… avant que tu remarques que maintenant, c'est déjà après… **et tu peux simplement te laisser aller…** et tes pieds… lequel est le plus lourd… pendant que ton conscient sait ce que ton inconscient ne sait pas encore… et que ton inconscient sait déjà ce que ton conscient n'a pas besoin de… et c'est comme quand on… **plus profond… maintenant…**
+
+Et il y a des gens qui comptent les vagues… celles qui viennent se poser sur le sable… une… puis une autre… et le poids de ta tête… ou les flocons qui descendent, lentement, dans la lumière… et la main gauche… ou la droite… **et tout ton corps se repose…** une, puis encore une… et à un moment, on ne sait plus très bien où on en était… et ça n'a plus d'importance… **et tu descends encore…**
+(Pause.)
+
+# Les suggestions
+(Voix posée, phrases complètes.)
+Et tu peux laisser ton esprit partir où il veut… pendant que ton inconscient reste là, avec ma voix… et tu descends… profondément… maintenant…
+(Enchaîner sur la brique suivante.)`)
+);
+
+BRIQUES.push(
+  brique21('signaling', 'passage', 'terrestre', 5, 'Mise en place du signaling', 'Oui et non avec les doigts', `(À choisir en premier dans « Le protocole », juste avant le protocole. Client allongé, en transe.)
+
+# La main confiée à l'inconscient
+(Placer une main bien visible, posée sur le ventre ou la cuisse, doigts libres. Pas de lourdeur : elle freinerait le doigt. Annoncer le toucher.)
+Je vais poser doucement ma main sur ton bras…
+(Poser la main sur l'avant-bras, sans appuyer.)
+Porte ton attention sur ce bras… ton épaule… ton coude… ton poignet… ta main… Et à chaque expiration, il devient un peu plus calme… posé… tranquille…
+(Pause.)
+Et c'est comme si les sensations de ton bras devenaient plus lointaines… ton poignet… ta main… tes doigts… comme une main endormie… paisible… de plus en plus loin…
+(Pause.)
+Et cette main n'a plus besoin de toi… tu peux la confier à ton inconscient… elle est à lui maintenant… c'est lui qui la guide… et toi, tu peux simplement observer, sans rien faire…
+(Retirer doucement la main de son bras. Observer d'abord cette main.)
+
+# Le doigt du oui
+Ton inconscient sait communiquer avec moi, sans que tu aies besoin de parler… Je vais lui demander de choisir un doigt pour dire « oui »… Il n'y a rien à faire… simplement laisser venir… Un doigt va bouger tout seul, peut-être très légèrement… et ce sera le doigt du oui…
+(Attendre. Dès qu'un doigt bouge, le nommer.)
+C'est ça… ce doigt, c'est le oui…
+
+# Le doigt du non
+Et maintenant, je demande à ton inconscient de choisir un autre doigt, pour dire « non »… Laisse-le venir…
+(Attendre.)
+C'est ça… ce doigt, c'est le non…
+
+# Tester
+Je vais vérifier avec une question simple… Est-ce que ton corps repose sur le canapé, là, maintenant ?
+(Attendre le oui.)
+Et est-ce qu'il fait nuit dehors, en ce moment ?
+(En journée, on attend le non. Le soir, demander plutôt : « Est-ce qu'il fait jour dehors, en ce moment ? », pour attendre aussi le non.)
+Merci… Ton inconscient et moi, on peut maintenant se parler…
+
+# En option : le « pas encore »
+Et ton inconscient peut aussi choisir un troisième doigt, pour dire « je ne sais pas » ou « pas encore »…`),
+
+  brique21('transfert', 'protocole', 'terrestre', 15, 'Transfert de ressource', 'Ancrage · emmener une ressource dans la situation future', `(Client allongé, en transe légère à moyenne. Ressource choisie pendant l'anamnèse : remplacer [ressource] par son mot à lui.)
+
+# Retrouver la ressource
+Et maintenant, je vais demander à ton inconscient de retrouver un moment de ta vie où tu as ressenti [ressource]… un moment où c'était là, simplement… Ça peut être un souvenir récent, ou très ancien… le premier qui vient est le bon… Et quand tu y es, tu peux le laisser savoir en bougeant un doigt…
+(Attendre le signe.)
+
+# Amplifier
+C'est ça… Prends le temps d'y être vraiment… Regarde ce que tu vois autour de toi… les couleurs… la lumière… Laisse l'image devenir plus nette… plus proche… plus lumineuse… Écoute ce que tu entends… Et sens, dans ton corps, où se trouve [ressource]… Laisse cette sensation grandir… s'étendre… de plus en plus…
+(Calibrer : respiration, visage, posture. Attendre que l'état soit au plus fort.)
+
+# Ancrer
+Je vais maintenant poser ma main sur ton épaule…
+(Au plus fort, toucher l'épaule 2 ou 3 fois, puis laisser la main posée jusqu'à la fin du protocole.)
+… et cette main sur ton épaule garde avec elle tout ce [ressource]… qui est là, maintenant… bien présent…
+
+# Emmener dans la situation future
+Et maintenant, en gardant tout ça avec toi… tu peux aller doucement vers cette situation à venir… celle qui t'amène ici… Tu y arrives… avec [ressource] en toi… Regarde comment ça se passe, maintenant… comment tu te tiens… comment tu respires… comment tu réagis…
+(Laisser le temps.)
+? Comment ça se passe pour toi, là ?
+C'est ça… et ce [ressource] t'accompagne, chaque fois que tu en as besoin…
+
+# Relâcher
+Et tu peux remercier ton inconscient pour ce qu'il vient de te montrer…
+(Retirer doucement la main de l'épaule. Enchaîner sur le retour.)`),
+
+  brique21('desactivation', 'protocole', 'terrestre', 20, "Désactivation d'ancre", 'Ancrage · défaire un schéma négatif', `(Client allongé, en transe légère à moyenne. Remplacer [ressource] par la ressource choisie pendant l'anamnèse, et [situation] par ce qu'il veut changer, avec ses mots. Épaule droite : ressource. Épaule gauche : problème. À adapter en séance.)
+
+# Avant la séance (en option)
+(Pendant l'anamnèse, quand il parle du problème et qu'il y est connecté : toucher brièvement son poignet gauche. Dans ce cas, sauter « Le problème ».)
+
+# Les ressources
+Je vais demander à ton inconscient de retrouver un moment de ta vie où tu as ressenti [ressource]… le premier qui vient est le bon… Et quand tu y es, bouge un doigt…
+(Attendre le signe.)
+C'est ça… Regarde ce que tu vois… les couleurs… la lumière… Écoute ce que tu entends… Et sens, dans ton corps, où se trouve [ressource]… Laisse-la grandir… s'étendre… de plus en plus…
+(Au plus fort, toucher l'épaule droite 2 ou 3 fois, puis retirer la main.)
+Et maintenant, laisse venir un autre moment… un moment où tout allait bien… où tu avais de la force… de l'élan…
+(Même chose : amplifier par les sens, toucher la même épaule 2 ou 3 fois.)
+(Empiler ainsi deux ou trois ressources, toutes sur l'épaule droite. Elles n'ont pas besoin d'être liées au problème : elles doivent être puissantes.)
+… et tu peux laisser ces souvenirs s'éloigner doucement…
+
+# Le problème
+Et maintenant, laisse venir [situation]… juste assez pour la reconnaître… ce que tu vois… ce que tu ressens…
+(Calibrer qu'il y est bien connecté : visage, respiration, posture.)
+? Tu y es ?
+Je pose ma main sur ton épaule gauche…
+(Poser la main sur l'épaule gauche quelques secondes, puis la retirer.)
+… et tu laisses tout ça s'éloigner… Prends une respiration…
+(Pause.)
+
+# La coupure
+Et tu peux remarquer la température de la pièce… le poids de ton corps sur le canapé… ta respiration…
+(Quelques instants, pour détourner son attention.)
+
+# La rencontre
+Je pose de nouveau ma main sur ton épaule droite… et tout ce que tu as retrouvé revient… c'est là…
+(Main droite sur l'épaule droite, maintenir.)
+Et maintenant, mon autre main sur ton épaule gauche…
+(Main gauche sur l'épaule gauche, ou sur le poignet gauche si le problème y a été ancré : maintenir les deux. La ressource est activée juste avant.)
+… et laisse les deux se rencontrer… et ce qui est fort en toi prend toute la place dont il a besoin…
+(Laisser le temps. Calibrer.)
+
+# Relâcher
+(Retirer d'abord la main côté problème. Attendre quelques secondes. Puis retirer la main de l'épaule droite.)
+Et tu peux remercier ton inconscient pour ce qu'il vient de faire…
+
+# Vérifier
+Et maintenant, pense de nouveau à [situation]… et remarque ce qui a changé…
+? Comment c'est, maintenant ?
+(Si le problème reste fort, refaire « La rencontre » et « Relâcher ». Enchaîner sur le retour.)`),
+
+  brique21('nouveaucomp', 'protocole', 'terrestre', 25, 'Intégrer un nouveau comportement', 'Le double qui a déjà changé', `(Client allongé, en transe. Signaling avec un doigt : attendre le signe avant de passer à l'étape suivante. Remplacer [ancien] par l'ancien comportement et [nouveau] par le comportement voulu, avec ses mots.)
+
+# Se regarder de l'extérieur
+Imagine que tu peux te voir, là, devant toi… comme sur un écran… comme tu as été jusqu'ici… avec tes qualités… et ce que tu aimerais changer… avec [ancien]… Prends le temps de bien le voir… Et quand tu le vois, bouge un doigt…
+(Attendre le signe.)
+
+# Garder le positif
+Et maintenant, je demande à ton inconscient de garder, de tout ça, seulement ce qui est bon… ce que tu as appris… ce que ça t'a apporté… tout ce qui mérite de rester avec toi… Et quand c'est fait, bouge un doigt…
+(Attendre le signe.)
+
+# Le double
+Et à côté, une autre image apparaît… un double de toi… une version de toi qui a déjà changé… qui vit déjà avec [nouveau]… Regarde-le… comment il se tient… comment il respire… son regard… ce qu'il fait autrement…
+? Qu'est-ce que tu remarques ? Qu'est-ce qui est différent ?
+(Reprendre ses mots.)
+
+# Peaufiner le double
+Et tu peux l'ajuster… comme tu le veux… changer ce qui doit l'être… jusqu'à ce que ce double soit exactement ce que tu as envie de devenir… Et quand tu as vraiment envie de devenir lui, bouge un doigt…
+(Attendre le signe. Prendre le temps.)
+
+# Entre l'ancien et le nouveau
+Te voilà maintenant entre les deux… l'ancien d'un côté… le nouveau de l'autre… Et tu peux remercier l'ancien pour tout ce qu'il a fait pour toi… et le laisser partir… doucement…
+(Pause.)
+Et le nouveau est là… juste là… tout près… mais pas encore… attends encore un peu…
+(Faire durer l'attente, pour qu'il ait vraiment envie d'y aller.)
+… et maintenant… entre en lui…
+
+# À l'intérieur du nouveau
+Te voilà dedans… Sens comme c'est différent… dans ton corps… ta respiration… tes épaules… ta poitrine… Et tu peux rendre ces sensations encore plus fortes… plus présentes… plus vivantes…
+? Qu'est-ce que tu ressens ?
+
+# Relier l'ancien déclencheur au nouveau
+Et je demande à ton inconscient de retrouver ce qui déclenchait [ancien]… ce moment… cette situation… Et désormais, ce même déclencheur te ramène à [nouveau]… automatiquement… Et quand ton inconscient a fait ce lien, bouge un doigt…
+(Attendre le signe.)
+
+# Futurisation
+Et maintenant, avance dans le temps… quelques jours… quelques semaines… Tu te retrouves dans une situation où, avant, il y avait [ancien]… Et regarde… [nouveau] est là, naturellement…
+? Comment ça se passe ?
+(Enchaîner sur le retour.)`),
+
+  brique21('recadrage', 'protocole', 'terrestre', 25, 'Le recadrage', 'Routine, automatisme, blocage', `(Client allongé, en transe. Signaling : un doigt pour « oui », mis en place avant avec « Mise en place du signaling ». Attendre le signe à chaque étape. Remplacer [comportement] par ce qu'il veut dépasser, et [objectif] par ce qu'il veut à la place, avec ses mots.)
+
+# L'accord de l'inconscient
+Je m'adresse maintenant à ton inconscient… Est-ce qu'il est d'accord pour travailler aujourd'hui sur [objectif]… et sur [comportement] ? Si c'est oui, il peut le faire savoir en bougeant un doigt…
+(Attendre le signe.)
+
+# La partie responsable
+Et maintenant, je demande à la partie de toi qui s'occupe de [comportement] de se manifester… Cette partie fait ça depuis longtemps… et elle a sûrement une bonne raison… Quand elle est là, elle peut utiliser le même doigt…
+(Attendre le signe.)
+Merci… Est-ce que cette partie serait d'accord pour explorer d'autres façons de faire… à condition qu'elles soient au moins aussi bonnes pour toi… au moins aussi justes que l'ancienne ?
+(Attendre le signe.)
+
+# Séparer le comportement de son intention
+Cette partie fait [comportement] pour t'apporter quelque chose de bon… une protection… un soulagement… un besoin… Tu n'as même pas besoin de savoir lequel… Je lui demande de garder cette intention positive… et de la détacher du comportement… Quand c'est fait, le doigt…
+(Attendre le signe.)
+? Est-ce que quelque chose te vient, sur ce que cette partie cherchait à t'apporter ?
+(Accueillir la réponse, sans insister.)
+
+# La partie créative
+Et maintenant, je m'adresse à ta partie créative… celle qui invente… qui trouve des solutions… Je lui demande d'imaginer beaucoup de nouvelles façons de répondre à cette même intention… des dizaines… simples, différentes, surprenantes… tout en respectant ce que tu veux vraiment, [objectif]… Prends le temps… Et quand elle en a trouvé beaucoup, le doigt…
+(Attendre le signe. Laisser du temps.)
+
+# Choisir
+Je reviens maintenant vers la partie qui s'occupait de [comportement]… Parmi toutes ces nouvelles façons, je lui demande d'en choisir trois… trois façons simples, efficaces, bonnes pour toi… Quand elle les a, le doigt…
+(Attendre le signe.)
+Et elle peut les essayer, une par une… et garder la plus juste… Les deux autres restent en réserve, prêtes, si un jour tu en as besoin… Quand elle a choisi, le doigt…
+(Attendre le signe.)
+
+# Vérifier
+? Est-ce que ce changement te convient ? Est-ce qu'il va dans le sens de ce que tu veux ?
+(Réponse consciente, à voix haute.)
+Je demande à ton inconscient : cette nouvelle façon répond-elle aussi bien, ou mieux, à l'intention de l'ancienne ?
+(Attendre le signe.)
+Et est-ce qu'une partie de toi, quelle qu'elle soit, a une objection à ce changement ? Si oui, elle peut bouger un doigt…
+(Attention : ici le doigt veut dire « oui, une objection ». Si un doigt bouge : remercier cette partie, demander ce dont elle a besoin, et revenir à « La partie créative ». Sinon, continuer.)
+
+# Futurisation
+Et maintenant, avance dans le temps… dans une situation où, avant, il y avait [comportement]… Et regarde ce qui se passe maintenant… cette nouvelle façon est là… naturellement…
+? Comment ça se passe ?
+(Enchaîner sur le retour.)`)
+);
+
+const jeu21 = (id, nom, sous, texte) => JEUX.push({ id, nom, sous, b: texte21(texte) });
+jeu21('brasleger', 'Le bras léger', 'Client assis · un ballon au poignet', `(Client assis, mains posées sur les cuisses.)
+
+# L'installation
+Ferme les yeux… prends une grande inspiration… et en expirant, laisse tes épaules se relâcher. Porte ton attention sur ta main droite, posée sur ta jambe… tes doigts… le contact de ta paume avec le tissu…
+
+# Le ballon
+Imagine qu'un ballon gonflé à l'hélium est attaché à ton poignet…
+? Il est de quelle couleur ?
+À chaque inspiration, il se gonfle un peu plus… et tire doucement ton poignet vers le haut… Ton bras devient de plus en plus léger… si léger qu'il quitte le contact de ta jambe… et s'envole…
+(Laisser le temps. Dès que la main bouge, le dire.)
+
+# Le bras qui monte
+C'est ça… il monte tout seul… et plus il monte, plus tu descends à l'intérieur de toi…
+? Tu sens ce qui se passe dans ton bras ? Et c'est comment ?
+(Reprendre ses propres mots.)
+
+# Le retour
+Et maintenant, le ballon se détache doucement… ton bras redescend… et quand ta main touche ta jambe, tu descends encore plus profond…`);
+
+jeu21('chute', 'La chute en arrière', 'Client debout · les mains aimantées', `(Client debout, pieds joints, yeux fermés, bras le long du corps. Se placer juste derrière lui, prêt à le recevoir. Les aimants sont dans tes mains.)
+
+# La position
+Tiens-toi debout, pieds joints… laisse tes bras pendre le long de ton corps… et ferme les yeux. Je suis juste derrière toi, je te reçois.
+
+# Les mains aimantées
+(Poser les deux mains à plat sur son dos.)
+Sens mes mains sur ton dos… Imagine qu'elles sont des aimants… et que ton dos est attiré par eux… comme du métal. Dans un instant, quand je les éloignerai, l'aimant va continuer à t'attirer… et ton corps va suivre, tout seul, en arrière…
+(Retirer les mains très progressivement, sans perdre le contact, en continuant à parler.)
+Mes mains s'éloignent… et l'aimant t'attire… ton corps les suit… il part en arrière… de plus en plus…
+(Le recevoir dès qu'il bascule.)
+
+# En option : sans suggérer la chute
+(Poser une main sur son dos.)
+Sens ma main sur ton dos… sa chaleur… son poids… Dans ma main, il y a un aimant… et ton dos s'y accroche…
+(Retirer la main très lentement, sans rien dire de la chute.)
+
+# En option : les aimants derrière toi
+(Placer les mains derrière son dos, sans le toucher.)
+Mes mains sont juste derrière toi… avec un aimant dans chacune… Sens comme elles t'attirent vers elles… doucement… de plus en plus…`);
+
+jeu21('pendule', 'Le test du pendule', 'Client assis · le coude posé', `(Client assis, le coude posé sur la table ou l'accoudoir, le pendule tenu entre le pouce et l'index, immobile.)
+
+# La position
+Tiens le pendule devant toi… laisse-le pendre, bien immobile… et regarde-le.
+
+# Le pendule bouge
+Dans un instant, il va commencer à bouger tout seul… sans que tu aies besoin de faire quoi que ce soit… Et plus il oscille, plus tu entres en transe…
+(Laisser le temps. Dès qu'il bouge, le dire.)
+C'est ça… il bouge tout seul… et à chaque oscillation, tu descends un peu plus…
+? Tu sens ce qui se passe ? Et c'est comment ?`);
+
+jeu21('balancerespi', 'La balance respiration / paupières', 'Induction · les yeux se ferment à l\'expiration', `(Client assis ou allongé, yeux ouverts. Compter 10 à 15 minutes jusqu'à ce que les paupières se ferment d'elles-mêmes.)
+
+# Le lien
+Pose ton regard devant toi… et observe ta respiration, sans la changer… À chaque expiration, laisse tes paupières se fermer… et à chaque inspiration, laisse-les s'ouvrir… C'est ça…
+
+# Les paupières restent fermées
+Et c'est comme si, à chaque expiration… tes paupières restaient fermées un peu plus longtemps… et se rouvraient encore… un peu plus lentement… Voilà… comme ça…
+(Suivre son rythme. Continuer jusqu'à ce qu'elles restent fermées.)
+
+# L'approfondissement
+Et c'est comme si chaque expiration te permettait d'entrer plus profondément en hypnose… maintenant… tranquillement… tandis que chaque inspiration est un palier… qui te donne l'élan pour aller encore plus profond…`);
+
+jeu21('balancepoings', 'La balance contraction / relâchement', 'Induction · les poings serrés puis relâchés', `(Client assis ou allongé, mains libres.)
+
+# Les poings serrés
+Serre tes poings, très fort… voilà, comme ça… et plus fort encore… de plus en plus fort… jusqu'à sentir tout ton avant-bras travailler… encore quelques secondes…
+
+# Attendre le signal
+Et quand je te le dirai, et pas avant, tu pourras simplement relâcher tes poings… et entrer profondément en toi… Serre encore… plus fort…
+
+# Le relâchement
+… Et relâche… maintenant… et entre en toi…
+(Pause.)
+
+# L'approfondissement
+Et c'est comme si chaque expiration te permettait d'entrer plus profondément en hypnose… maintenant… tranquillement… tandis que chaque inspiration est un palier… qui te donne l'élan pour aller encore plus profond…`);
+
+jeu21('mainrepond', 'La main qui répond', 'Client assis · catalepsie et signaling', `(Client assis, yeux ouverts, mains sur les cuisses. Tu places toi-même la main : on gagne du temps.)
+
+# La main figée, puis détachée
+(Annoncer le toucher. Soulever sa main avec deux doigts dessous et l'index posé sur le dessus, et l'amener devant lui, à hauteur des yeux.)
+Je vais prendre ta main… et la placer là, devant toi… Laisse-moi faire…
+(Garder les doigts en place quelques secondes, puis les retirer très lentement.)
+… et elle reste là… toute seule… comme posée sur un coussin d'air… Regarde-la… immobile…
+(Renforcer, en effleurant chaque partie nommée.)
+Et ton poignet se fige… comme s'il se verrouillait… ton coude aussi… ton épaule… Tout ton bras devient comme une statue… solide… figé dans l'espace… Et à chaque respiration, il se fige un peu plus… de plus en plus… comme si l'air autour durcissait… et le tenait…
+(Pause. Laisser s'installer.)
+Plus tu la regardes, plus elle reste là… plus elle s'installe…
+(Tester, en option.)
+Et tu peux même essayer de la baisser… juste essayer… et remarquer ce qui se passe…
+(Laisser le temps. S'il la baisse : « C'est bien… elle remonte et se fige encore mieux… » et reprendre le renforcement.)
+C'est ça… elle reste là…
+(Puis détacher.)
+Et maintenant, ce bras se détache doucement de toi… les sensations deviennent plus lointaines… ton épaule… ton coude… ton poignet… ta main… comme une main endormie… Ce bras appartient maintenant à ton inconscient… c'est lui qui le tient… et toi, tu peux simplement le regarder… avec curiosité…
+
+# Les doigts qui répondent
+Je vais demander à ton inconscient de choisir un doigt pour dire « oui »… Regarde bien ta main… et laisse faire…
+(Attendre. Dès qu'un doigt bouge, le montrer.)
+Tu as vu ? Ce doigt, c'est le oui…
+Et maintenant, un autre doigt pour dire « non »…
+(Attendre.)
+C'est ça… ce doigt, c'est le non…
+
+# Parler avec sa main
+Et maintenant, je vais poser quelques questions à ta main… Regarde bien ce qu'elle répond…
+(Poser les questions une à la fois. Laisser le temps à chaque réponse.)
+Est-ce que ton inconscient sait qu'il y a un conscient qui l'écoute ?
+
+Est-ce que ton inconscient sait pourquoi tu es là aujourd'hui ?
+
+Et lui, il peut faire quelque chose pour toi ?
+
+Est-ce que ton inconscient est content qu'on lui parle ?
+
+Est-ce que ton inconscient en sait plus que toi sur toi ?
+
+Et toi, tu peux aussi lui poser une question, dans ta tête… et regarder ce qu'elle répond…
+? Et c'est comment, de voir ta main répondre toute seule ?
+
+# Le retour
+Et tu peux remercier ta main… et ton inconscient… Et maintenant, ton bras se libère… il redevient le tien… les sensations reviennent… ton épaule… ton coude… ton poignet… tes doigts… Et ta main redescend doucement… jusqu'à se poser sur ta jambe…
+(Attendre qu'elle soit posée.)
+Voilà… tu peux bouger tes doigts… ta main… elle est à toi.`);
+
+// Version 21 : quatre leçons pour Les bases (la leçon Milton s'affiche en schéma)
+const LECONS_V21 = [
+  { id: 'l21a', titre: 'Signes indicateurs de transe', texte: `Repérer les signes en comparant avec l'état du client avant la séance.
+
+# Corps
+• Détente, visage relâché
+• Peau qui rougit
+• Bâillements, déglutitions répétées
+• Respiration plus lente
+• Larmes
+
+# Yeux
+• Mouvements rapides sous les paupières
+• Regard fixe ou dans le vague
+• Paupières qui se ferment seules
+
+# Parole et gestes
+• Moins de mots, moins de mouvements
+• Voix qui change de timbre
+
+# Réactions
+• Émotions
+• Mouvements involontaires (idéomoteurs)
+
+# Plus profond
+• Régression en âge, amnésie, catalepsie
+• Temps déformé, anesthésie, hallucinations
+• Sursauts` },
+  { id: 'l21b', titre: 'Modèle de Milton', schema: true, texte: `Construire une phrase hypnotique en 7 étapes.
+
+# 1. Sujet
+• tu
+• l'inconscient
+• tout ton corps
+• une partie de toi
+• moi (ton nom), je
+• à un autre niveau, cela
+• une facette de ton esprit
+• toutes tes ressources inconscientes
+
+# 2. Verbe non spécifique activateur
+• (se) mobilise, trie, ordonne, transforme, façonne, bâtit, crée, apprécie, explore
+• approfondit, évolue, découvre, enrichit, décide, intègre, résout, change, grandit
+• se demande, connaît, comprend, guérit, améliore, organise, optimise
+
+# 3. En toi / pour toi +
+• profondément, tranquillement, simplement, agréablement, doucement, complètement, avec curiosité
+• maintenant, à tous les niveaux, consciemment, inconsciemment, dans un moment, en collaboration avec le conscient
+
+# 4. Avec une liaison et / ou
+• et en collaboration avec chaque partie de ton esprit
+• et à chaque inspiration
+• et de plus en plus
+• et profondément
+• et en toute sécurité
+• et de façon autonome
+• et sans que tu aies besoin de faire quoi que ce soit
+
+# 5. Nominalisation de processus
+• l'état hypnotique, l'équilibre, l'expérience, le confort, le(s) changement(s), le(s) savoir(s), l'énergie, les émotions, les apprentissages, les souvenirs
+• les comportements, le chemin (de vie), le bonheur, le bien-être, cette légèreté, plus de liberté, quelque chose de vraiment important, les différents niveaux, les différents apprentissages
+
+# 6. Adjectif
+• suffisant, stimulant, important, simple, profond, autonome, sûr, utile, nécessaire
+• unique, agréable, où c'est le plus utile, subtil, de chaque partie de toi, enrichissant, dont tu as besoin
+
+# 7. Nominalisation de résultat
+• à toi / pour toi
+• pour ton évolution future
+• aux changements que tu souhaites
+• pour ta réalisation / ta vie future / ta santé
+• pour une transe agréablement profonde
+• pour plus de maîtrise et de confort au quotidien
+• pour la découverte de ton chemin
+• pour plus de liberté` },
+  { id: 'l21c', titre: "Détermination d'objectifs", texte: `Recueillir les informations sous l'apparence d'une conversation. Beaucoup de choses se passent déjà chez le client à cette étape. Utiliser le méta-modèle et commencer à travailler sans en avoir l'air.
+
+# Les 7 points
+• Objectif : « Qu'est-ce que je peux faire pour toi ? »
+• Motivation : « En quoi c'est important pour toi ? »
+• Ce qui changera vraiment : « Comment tu sauras que tu as atteint ton objectif ? »
+• Écologie : « Est-ce que l'atteindre pose un problème, pour toi ou ton entourage ? Que feras-tu sans ce symptôme ? Que feras-tu du temps gagné ? »
+• Futurisation : « Où ? Quand ? Avec qui ? » Situer le changement pour le rendre possible.
+• Obstacles et croyances limitantes : « Qu'est-ce qui t'empêche de réussir, maintenant ? »
+• Besoins : « De quoi as-tu besoin pour atteindre ton objectif ? »
+
+# L'intention positive (bénéfices secondaires)
+Pour chaque comportement à changer, vérifier l'intention positive et la suggérer. Reprendre les mots du client pour qu'il soit prêt à l'entendre. Exemple : « Tu sais, beaucoup de gens qui fument le font pour se détendre. »` },
+  { id: 'l21d', titre: 'Les ancrages', texte: `Ancrage : associer un état de ressource (souvenir, émotion, état intérieur) à un stimulus, qui peut être visuel, auditif, kinesthésique, olfactif ou gustatif. L'association peut être naturelle ou induite.
+
+# Ancrage simple de ressource
+• En transe, demander à l'inconscient de retrouver une expérience agréable, avec un signe pour savoir quand c'est fait.
+• Annoncer le toucher, puis toucher l'épaule et maintenir environ 2 minutes, en suggérant positivement.
+• Variante : proposer au client de faire lui-même une boucle avec le pouce et l'index. S'il ne la fait pas (transe trop profonde, par exemple), ancrer soi-même par le toucher.
+
+# Transfert de ressource
+Trouver une ressource utile à l'objectif et l'emmener dans la situation future qui pose problème. Transe légère à moyenne.
+• Faire retrouver une expérience où la ressource était là (ressource repérée pendant l'anamnèse).
+• Amplifier le vécu par les sens.
+• Ancrer sur une épaule et maintenir.
+• Emmener dans la situation future en gardant l'ancrage.
+
+# Désactivation d'ancre
+Défaire un schéma négatif (comportement, émotion). Transe légère à moyenne.
+• Retrouver la ressource, l'amplifier, l'ancrer sur une épaule et relâcher.
+• Évoquer le problème, vérifier que le client y est bien connecté.
+• L'ancrer sur l'autre épaule et relâcher.
+• Activer l'ancre positive et maintenir.
+• Activer l'ancre négative et maintenir.
+• Relâcher le négatif, puis le positif.
+
+# Réussir un ancrage
+• Choisir l'état voulu avec le client avant l'induction, et le calibrer.
+• Déclencher le stimulus 2 ou 3 fois au moment où l'état est au plus fort.
+• Augmenter l'intensité avec le rythme, les sous-modalités et les valeurs du client.
+• Les ancrages qui mêlent plusieurs sens sont souvent les plus forts. Commencer par le toucher.
+• Tester : sortir de transe, faire une coupure (parler d'autre chose), puis activer l'ancre et observer.` }
+];
+// La leçon en schéma : chaque partie « # » devient un cadre, reliés par des flèches
+function schemaHTML(t) {
+  const parts = String(t || '').split(/\n(?=[ \t]*#)/);
+  let intro = '';
+  if (parts.length && !/^\s*#/.test(parts[0])) intro = parts.shift();
+  const cadres = parts.map(s => {
+    const lignes = s.split('\n'), titre = lignes.shift().replace(/^\s*#\s*/, '');
+    return '<div class="sch-c"><div class="sch-t">' + esc(titre) + '</div>' + corpsEtape({ b: leconEnBlocs(lignes.join('\n')) }) + '</div>';
+  });
+  return (intro.trim() ? corpsEtape({ b: leconEnBlocs(intro) }) : '') + '<div class="schema">' + cadres.join('<div class="sch-f">↓</div>') + '</div>';
+}
 for (const b of BRIQUES) {
   if (b.avant && !b.avant.k) b.avant.k = b.id + ':avant';
   if (b.apres && !b.apres.k) b.apres.k = b.id + ':apres';
@@ -1626,6 +2145,12 @@ function migrer() {
     for (const l of LECONS_SEANCE_V20) if (!D.leconsSeance.some(x => x.id === l.id)) D.leconsSeance.push({ ...l });
     D.version = 20; enregistrer();
   }
+  // Version 21 : quatre leçons ajoutées à la suite dans Les bases
+  if (D.version < 21) {
+    if (!Array.isArray(D.lecons)) D.lecons = [];
+    for (const l of LECONS_V21) if (!D.lecons.some(x => x.id === l.id)) D.lecons.push({ ...l });
+    D.version = 21; enregistrer();
+  }
   if (!D.son || typeof D.son !== 'object') D.son = SON_DEFAUT();
   for (const [k, v] of Object.entries(SON_DEFAUT())) if (D.son[k] === undefined) D.son[k] = v;
   if (!Array.isArray(D.musiques)) D.musiques = [];
@@ -1732,7 +2257,9 @@ let apresRetour = null, cibleEtape = null;
 const surSentinelle = () => !!(history.state && history.state.sentinelle);
 function aller(v, p) {
   vue = { v, p: p || {} };
-  history.pushState(vue, '');
+  // Version 21 : si l'entrée courante est celle d'une fenêtre déjà fermée, on la remplace
+  if (history.state && history.state.feuille) history.replaceState(vue, ''); else history.pushState(vue, '');
+  feuilleMorte = false;
   rendre(); window.scrollTo(0, 0);
 }
 function remplacer(v, p) {
@@ -1745,13 +2272,22 @@ function remplacer(v, p) {
 function armer() { if (surSentinelle()) history.pushState({ v: 'accueil', p: {} }, ''); }
 document.addEventListener('pointerup', armer, true);
 document.addEventListener('keydown', armer, true);
+// Version 21 : une fenêtre ouverte d'un toucher ajoute sa propre entrée d'historique (jamais ignorée par Android).
+// Le retour la ferme simplement, sans rien rajouter derrière.
+let feuillePile = false, feuilleMorte = false;
+const memeVue = st => st.v === vue.v && JSON.stringify(st.p || {}) === JSON.stringify(vue.p || {});
 window.addEventListener('popstate', e => {
   const st = e.state || { v: 'accueil', p: {} };
+  const morte = feuilleMorte; feuilleMorte = false;
   if (!$('#voile').classList.contains('cache')) {
-    fermerSiOk();
-    if (!st.sentinelle) history.pushState(vue, '');
+    const avaitEntree = feuillePile; feuillePile = false;
+    if (!fermerSiOk()) { history.pushState({ v: vue.v, p: vue.p, feuille: true }, ''); feuillePile = true; return; }
+    if (!avaitEntree && !st.sentinelle) history.pushState(vue, '');
     return;
   }
+  // Entrée d'une fenêtre déjà fermée : on passe directement à l'écran d'avant
+  if (st.feuille) { history.back(); return; }
+  if (morte && memeVue(st)) { history.back(); return; }
   if (vue.v === 'nouvellenote' && brouillonModifie() && !confirm('Abandonner cette note d\'honoraires ?')) {
     if (!st.sentinelle) history.pushState(vue, '');
     return;
@@ -1986,7 +2522,7 @@ function blocsEnTexte(b) {
 function corpsEtape(e, ctx) {
   let c = '';
   for (const [type, val] of blocsVisibles(blocs(e), ctx)) {
-    if (type === 'dit') c += '<p class="dit">« ' + esc(val) + ' »</p>';
+    if (type === 'dit') c += '<p class="dit">« ' + esc(val).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>') + ' »</p>';
     else if (type === 'sous') c += '<div class="sousparti">' + esc(val) + '</div>';
     else if (type === 'consigne') c += '<div class="consigne">' + esc(val) + '</div>';
     else if (type === 'texte') c += '<p class="texte">' + esc(val) + '</p>';
@@ -2179,7 +2715,7 @@ const syncVoyage = c => { if (!c) return; c.voyage = voyageDe(c); c.protocole = 
 const nomVoyage = c => voyageDe(c).map(id => brique(id).nom).join(' → ');
 const themeBrique = b => b.perso ? 'tous' : (b.th || 'tous');
 const dansTheme = (b, th) => !th || themeBrique(b) === 'tous' || themeBrique(b) === th;
-const retirerBrique = (c, id) => { if (!c) return; for (const k of ['induction', 'approf', 'retour']) if (c[k] === id) c[k] = ''; c.voyage = voyageDe(c).filter(x => x !== id); syncVoyage(c); };
+const retirerBrique = (c, id) => { if (!c) return; for (const k of ['induction', 'renfo', 'approf', 'retour']) if (c[k] === id) c[k] = ''; c.voyage = voyageDe(c).filter(x => x !== id); syncVoyage(c); };
 function raccords(c) {
   const ind = brique(c.induction), ap = brique(c.approf), pr = brique(voyageDe(c)[0]);
   const l = [];
@@ -2194,9 +2730,9 @@ function raccords(c) {
   }
   return l;
 }
-const dureeCompo = c => ['induction', 'approf', 'retour'].reduce((s, k) => s + ((brique(c[k]) || {}).min || 0), 0) + voyageDe(c).reduce((s, id) => s + (brique(id).min || 0), 0) + (c.safe && !(brique(c.induction) || {}).ancre ? 4 : 0);
+const dureeCompo = c => ['induction', 'renfo', 'approf', 'retour'].reduce((s, k) => s + ((brique(c[k]) || {}).min || 0), 0) + voyageDe(c).reduce((s, id) => s + (brique(id).min || 0), 0) + (c.safe && !(brique(c.induction) || {}).ancre ? 4 : 0);
 function construire(c, titre) {
-  const ind = brique(c.induction), ap = brique(c.approf), re = brique(c.retour);
+  const ind = brique(c.induction), rf = brique(c.renfo), ap = brique(c.approf), re = brique(c.retour);
   const vo = voyageDe(c).map(brique), pr = vo[0];
   const ctx = { safe: !!c.safe, lieu: !!(ind && ind.lieu), piece: !!(ap && (ap.fournit || []).includes('piece')), ventre: vo.some(b => b.id === 'inutero') };
   const copie = e => estSuppr(e) ? null : ({ r: e.r ? 'x' : '', titre: e.brique ? e.titre : titreE(e), src: e, b: [...blocs(e)] });
@@ -2208,9 +2744,10 @@ function construire(c, titre) {
   };
   const rac = raccords(c), cleAvant = nom => (rac.find(r => r.cle && r.vers === nom) || {}).cle;
   let et = [];
-  for (const x of [...vo, ind, ap]) if (x && x.avant && !estSuppr(x.avant)) et.push({ ...copie(x.avant), r: '' });
+  for (const x of [...vo, ind, rf, ap]) if (x && x.avant && !estSuppr(x.avant)) et.push({ ...copie(x.avant), r: '' });
   if (ind) et = et.concat(ind.etapes.map(copie));
   if (c.safe && ind && !ind.ancre && !estSuppr(SAFE)) et.push(copie(SAFE));
+  if (rf) et = et.concat(rf.etapes.map(copie)); // Version 21 : le renforcement, entre l'induction et l'approfondissement
   if (ap) et = et.concat(lie(ap.etapes, cleAvant(ap.nom)));
   vo.forEach((x, i) => { et = et.concat(i ? x.etapes.map(copie) : lie(x.etapes, cleAvant(x.nom))); });
   if (re) et = et.concat(re.etapes.map(copie));
@@ -2218,17 +2755,17 @@ function construire(c, titre) {
   if (c.safe) et.push({ r: '', titre: "En cas d'urgence", b: [['consigne', 'À tout moment de la séance.'], ['dit', "Touche ton pouce et ton index… tu es maintenant dans " + (ind && ind.ancre ? ind.ancre : 'ton endroit safe') + ", en sécurité."]] });
   et = et.filter(Boolean);
   let n = 0; for (const e of et) if (e.r) e.r = romain(++n);
-  return { id: 'compo', nom: titre || 'Séance composée', sous: [ind, ap, ...vo, re].filter(Boolean).map(b => b.nom).join(' · '), etapes: et, ctx };
+  return { id: 'compo', nom: titre || 'Séance composée', sous: [ind, rf, ap, ...vo, re].filter(Boolean).map(b => b.nom).join(' · '), etapes: et, ctx };
 }
 // Version 14 : une seule brique suffit pour lancer la séance
-const pret = c => !!(c && (['induction', 'approf', 'retour'].some(k => brique(c[k])) || voyageDe(c).length));
+const pret = c => !!(c && (['induction', 'renfo', 'approf', 'retour'].some(k => brique(c[k])) || voyageDe(c).length));
 VUES.atelier = p => {
   const terre = p.face === 'terrestre';
   fond(terre ? 'terre' : 'ciel'); if (terre) $('#app').className = 'terre';
-  if (!compo || compo.face !== p.face) { compo = { face: p.face, induction: '', approf: '', safe: false, protocole: '', voyage: [], theme: '', retour: '', liaisons: {}, clientId: p.client || '', pour: defautSeance(p.client || '') }; garderCompo(); }
+  if (!compo || compo.face !== p.face) { compo = { face: p.face, induction: '', renfo: '', approf: '', safe: false, protocole: '', voyage: [], theme: '', retour: '', liaisons: {}, clientId: p.client || '', pour: defautSeance(p.client || '') }; garderCompo(); }
   if (compo.pour == null) { compo.pour = compo.clientId ? defautSeance(compo.clientId) : ''; garderCompo(); }
   pourSync();
-  for (const k of ['induction', 'approf', 'retour']) if (compo[k] && !brique(compo[k])) compo[k] = '';
+  for (const k of ['induction', 'renfo', 'approf', 'retour']) if (compo[k] && !brique(compo[k])) compo[k] = '';
   syncVoyage(compo);
   const th = terre ? '' : (DOSSIERS.some(x => x[0] === compo.theme) ? compo.theme : '');
   const cl = client(compo.clientId);
@@ -2246,18 +2783,22 @@ VUES.atelier = p => {
     h += '<div class="etiquette">Thème</div><div class="segments">' + [['', 'Tous'], ...DOSSIERS].map(([k, t]) => '<button class="' + (th === k ? 'on' : '') + '" data-a="theme" data-th="' + k + '">' + t + '</button>').join('') + '</div>';
     const pc = PARCOURS.filter(x => !th || x.voyage.every(id => dansTheme(brique(id) || {}, th)));
     const mes = (D.parcours || []).filter(x => x.face === 'celeste' && (!th || x.th === th));
-    const btnP = x => '<button data-a="parcours" data-id="' + x.id + '"' + (x.perso ? ' data-long="parcours"' : '') + '><span class="cn">' + esc(x.nom) + '</span><span class="cs">' + esc([x.induction, x.approf, ...(x.voyage || []), x.retour].filter(Boolean).map(id => (brique(id) || {}).nom).filter(Boolean).join(' → ')) + '</span></button>';
+    const btnP = x => '<button data-a="parcours" data-id="' + x.id + '"' + (x.perso ? ' data-long="parcours"' : '') + '><span class="cn">' + esc(x.nom) + '</span><span class="cs">' + esc([x.induction, x.renfo, x.approf, ...(x.voyage || []), x.retour].filter(Boolean).map(id => (brique(id) || {}).nom).filter(Boolean).join(' → ')) + '</span></button>';
     if (pc.length || mes.length) h += '<div class="etiquette">Parcours tout prêts</div><div class="choix">' + [...pc, ...mes].map(btnP).join('') + '</div>' + (mes.length ? '<div class="discret" style="margin:-4px 0 8px">Appui long sur un de tes parcours pour le renommer ou le supprimer.</div>' : '');
   } else {
     const mes = (D.parcours || []).filter(x => x.face === 'terrestre');
-    if (mes.length) h += '<div class="etiquette">Mes parcours</div><div class="choix">' + mes.map(x => '<button data-a="parcours" data-id="' + x.id + '" data-long="parcours"><span class="cn">' + esc(x.nom) + '</span><span class="cs">' + esc([x.induction, x.approf, ...(x.voyage || []), x.retour].filter(Boolean).map(id => (brique(id) || {}).nom).filter(Boolean).join(' → ')) + '</span></button>').join('') + '</div><div class="discret" style="margin:-4px 0 8px">Appui long pour renommer ou supprimer.</div>';
+    if (mes.length) h += '<div class="etiquette">Mes parcours</div><div class="choix">' + mes.map(x => '<button data-a="parcours" data-id="' + x.id + '" data-long="parcours"><span class="cn">' + esc(x.nom) + '</span><span class="cs">' + esc([x.induction, x.renfo, x.approf, ...(x.voyage || []), x.retour].filter(Boolean).map(id => (brique(id) || {}).nom).filter(Boolean).join(' → ')) + '</span></button>').join('') + '</div><div class="discret" style="margin:-4px 0 8px">Appui long pour renommer ou supprimer.</div>';
   }
   h += choix('induction', 1, 'Induction');
   h += '<div class="etiquette">Endroit safe</div><button class="interrupteur' + (compo.safe ? ' on' : '') + '" data-a="safe"><span class="pt"></span><span>' + (compo.safe ? 'Oui' : 'Non') + '</span><small>' + (ind && ind.ancre ? 'Relié à ' + ind.ancreNom + ' de l\'induction' : 'Après l\'induction, avec l\'ancrage pouce-index') + '</small></button>';
-  h += choix('approf', 2, 'Approfondissement', true);
-  { // 3 · Le voyage : une ou plusieurs briques, dans l'ordre
+  // Version 21 : le renforcement, facultatif, entre l'induction et l'approfondissement
+  const avecRenfo = briquesDe('renfo', p.face).some(b => dansTheme(b, th)) || !!compo.renfo;
+  if (avecRenfo) h += choix('renfo', 2, 'Renforcement', true);
+  const nn = avecRenfo ? 1 : 0;
+  h += choix('approf', 2 + nn, 'Approfondissement', true);
+  { // 3 · Le voyage (Céleste) ou Le protocole (Terrestre) : une ou plusieurs briques, dans l'ordre
     const vo = voyageDe(compo);
-    h += '<div class="etiquette">3 · Le voyage</div>';
+    h += '<div class="etiquette">' + (3 + nn) + ' · ' + (terre ? 'Le protocole' : 'Le voyage') + '</div>';
     h += vo.length ? '<div class="voyage">' + vo.map((id, i) => { const b = brique(id); return '<div class="vo-l"><span class="vo-n">' + (i + 1) + '</span><div class="vo-t"><div class="cn">' + esc(b.nom) + '</div><div class="cs">' + esc((TYPES.find(t => t[0] === b.type) || ['', ''])[1]) + ' · ≈ ' + b.min + ' min</div></div><button class="vo-b" data-a="vmonte" data-i="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Monter">↑</button><button class="vo-b" data-a="vdescend" data-i="' + i + '"' + (i < vo.length - 1 ? '' : ' disabled') + ' aria-label="Descendre">↓</button><button class="vo-b" data-a="vretire" data-i="' + i + '" aria-label="Retirer">✕</button></div>'; }).join('') + '</div>' : '<div class="discret" style="margin-bottom:8px">Ajoute une ou plusieurs briques : passage, protocole, après le protocole.</div>';
     for (const [ty, nomTy] of TYPES.filter(t => TYPES_VOYAGE.includes(t[0]))) {
       const l = briquesDe(ty, p.face).filter(b => dansTheme(b, th));
@@ -2265,7 +2806,7 @@ VUES.atelier = p => {
       h += '<div class="sous-et">' + nomTy + '</div><div class="choix">' + l.map(b => '<div class="ch" data-long="cache" data-k="b:' + b.id + '"><button class="chb' + (vo.includes(b.id) ? ' on' : '') + '" data-a="vajoute" data-id="' + b.id + '"><span class="cn">' + (vo.includes(b.id) ? '✓ ' : '+ ') + esc(b.nom) + '</span><span class="cs">' + esc(b.src) + ' · ≈ ' + b.min + ' min</span></button><button class="lire" data-a="lire" data-id="' + b.id + '">Lire</button></div>').join('') + '</div>';
     }
   }
-  h += choix('retour', 4, 'Retour');
+  h += choix('retour', 4 + nn, 'Retour');
   const rac = raccords(compo);
   if (rac.length) {
     h += '<div class="etiquette">Raccords</div>' + rac.map(r => r.cle
@@ -2317,7 +2858,7 @@ function formParcours(x) {
       const nom = valeur('pnom'); if (!nom) return toast('Donne un nom au parcours.');
       D.parcours = D.parcours || [];
       if (x) { const y = D.parcours.find(z => z.id === x.id); if (y) y.nom = nom; }
-      else D.parcours.push({ id: 'p-' + uid(), nom, face: compo.face, th, induction: compo.induction || '', approf: compo.approf || '', voyage: voyageDe(compo).slice(), retour: compo.retour || '', safe: !!compo.safe });
+      else D.parcours.push({ id: 'p-' + uid(), nom, face: compo.face, th, induction: compo.induction || '', renfo: compo.renfo || '', approf: compo.approf || '', voyage: voyageDe(compo).slice(), retour: compo.retour || '', safe: !!compo.safe });
       enregistrer(); fermer(); { const y = scrollY; rendre(); window.scrollTo(0, y); } toast(x ? 'Parcours renommé' : 'Parcours enregistré');
     },
     sup() {
@@ -2345,7 +2886,7 @@ try { filtreDiv = localStorage.getItem('ect-etiq') || ''; } catch (e) {}
 const sansAcc = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const puces = (l, cls) => (l || []).map(e => '<span class="puce ' + (cls || '') + '">' + esc(e) + '</span>').join('');
 const RUBRIQUES = ['Inductions', 'Approfondissements', 'Protocoles', 'Retours', 'Techniques', 'Auto-hypnose', 'Jeux', 'Métaphores'];
-const RUB_TYPE = { induction: 'Inductions', approf: 'Approfondissements', passage: 'Protocoles', protocole: 'Protocoles', apres: 'Protocoles', retour: 'Retours' };
+const RUB_TYPE = { induction: 'Inductions', renfo: 'Inductions', approf: 'Approfondissements', passage: 'Protocoles', protocole: 'Protocoles', apres: 'Protocoles', retour: 'Retours' };
 // Fiches de notes reliées à un texte de séance : une seule carte, deux onglets
 const LIENS_FICHES = { f1: 'slam', f3: 'miroirs', f4: 'trois21', f6: 'univers', f7: 'elman', f8: 'esdaile' };
 const lienFiche = n => n.lien !== undefined ? n.lien : (LIENS_FICHES[n.id] || '');
@@ -2392,7 +2933,7 @@ VUES.voirbrique = p => {
     onglets + '<div class="bloc notepleine">' + esc(n.texte) + '</div></div>';
   const et = etapesBrique(b);
   const corps = et.map((e, i) => estSuppr(e) ? '' : '<div class="bib-et"><span>' + esc(titreE(e)) + '</span><button class="pastille" data-a="modifbrique" data-id="' + b.id + '" data-i="' + i + '">Modifier</button></div>' + corpsEtape({ b: blocs(e) })).join('');
-  return barre(b.nom, lecteurHTML() + '<button class="pastille" data-a="taille" data-d="-1" aria-label="Texte plus petit">A−</button><button class="pastille" data-a="taille" data-d="1" aria-label="Texte plus grand">A+</button>') +
+  return barre(b.nom, lecteurHTML() + '<button class="pastille" data-a="taille" data-d="-1" aria-label="Texte plus petit">A−</button><button class="pastille" data-a="taille" data-d="1" aria-label="Texte plus grand">A+</button><button class="pastille" data-a="fichebib" data-id="' + b.id + '">Fiche pratique</button>') +
     '<div class="page technique">' + onglets + '<section class="etape"><div class="int"><div class="romain">' + esc(rub) + '</div><h2>' + esc(b.nom) + '</h2>' + orne('✦') + corps + '</div></section>' +
     '<div class="etiquette">Rangée dans</div>' + choixFace(b.perso ? 'u:' + b.id : 'b:' + b.id, faceBrique(b)) +
     '<div class="discret" style="margin-top:8px">Une modification ici vaut partout où la brique est utilisée : atelier et séances.</div></div>';
@@ -2710,13 +3251,14 @@ function cartesSeances(c, rdvs, notes) {
 
 /* ----- Séances rattachées : historique et étoiles ----- */
 const etoilesTxt = n => n ? '<span class="et-on">' + '★'.repeat(n) + '</span><span class="et-off">' + '★'.repeat(3 - n) + '</span>' : '<span class="et-off">–</span>';
-const NOMS_PARTS = { induction: 'Induction', approf: 'Approfondissement', protocole: 'Le voyage', retour: 'Retour' };
-const nomPart = (c, k) => k === 'protocole' ? (nomVoyage(c) || NOMS_PARTS[k]) : (brique(c[k]) || { nom: NOMS_PARTS[k] }).nom;
+const NOMS_PARTS = { induction: 'Induction', renfo: 'Renforcement', approf: 'Approfondissement', protocole: 'Le voyage', retour: 'Retour' };
+const nomEtape = (c, k) => k === 'protocole' && c && c.face === 'terrestre' ? 'Le protocole' : NOMS_PARTS[k];
+const nomPart = (c, k) => k === 'protocole' ? (nomVoyage(c) || nomEtape(c, k)) : (brique(c[k]) || { nom: NOMS_PARTS[k] }).nom;
 const aPart = (c, k) => !!c && (k === 'protocole' ? voyageDe(c).length > 0 : !!(c[k] && brique(c[k])));
 function resumeNotes(x) {
   if (x.type === 'libre') return '';
   if (x.type === 'technique') return etoilesTxt(x.note || 0);
-  return ['induction', 'approf', 'protocole', 'retour'].filter(k => x.compo && (k === 'protocole' ? voyageDe(x.compo).length || x.compo.protocole : x.compo[k])).map(k => esc(nomPart(x.compo, k)) + ' ' + etoilesTxt((x.notes || {})[k] || 0)).join(' · ');
+  return ['induction', 'renfo', 'approf', 'protocole', 'retour'].filter(k => x.compo && (k === 'protocole' ? voyageDe(x.compo).length || x.compo.protocole : x.compo[k])).map(k => esc(nomPart(x.compo, k)) + ' ' + etoilesTxt((x.notes || {})[k] || 0)).join(' · ');
 }
 const etoilesForm = (cle, n) => '<div class="etoiles" id="ew-' + cle + '">' + [1, 2, 3].map(i => '<button type="button" class="' + (i <= n ? 'on' : '') + '" data-a="f-etoile" data-k="' + cle + '" data-n="' + i + '" aria-label="' + i + ' étoile' + (i > 1 ? 's' : '') + '">★</button>').join('') + '<input type="hidden" id="et-' + cle + '" value="' + (n || 0) + '"></div>';
 function etoileClic(el) {
@@ -2727,12 +3269,12 @@ function etoileClic(el) {
 }
 const lignesNotes = (estCompo, c0, notes, note) => '<div class="discret" style="margin:-4px 0 10px">3 étoiles : a très bien convenu · 2 : mitigé · 1 : pas convenu</div>' +
   (estCompo
-    ? ['induction', 'approf', 'protocole', 'retour'].filter(k => aPart(c0, k)).map(k => '<div class="ligne-note"><div><div class="ln-t">' + NOMS_PARTS[k] + '</div><div class="ln-n">' + esc(nomPart(c0, k)) + '</div></div>' + etoilesForm(k, (notes || {})[k] || 0) + '</div>').join('')
+    ? ['induction', 'renfo', 'approf', 'protocole', 'retour'].filter(k => aPart(c0, k)).map(k => '<div class="ligne-note"><div><div class="ln-t">' + nomEtape(c0, k) + '</div><div class="ln-n">' + esc(nomPart(c0, k)) + '</div></div>' + etoilesForm(k, (notes || {})[k] || 0) + '</div>').join('')
     : '<div class="ligne-note"><div><div class="ln-t">Technique</div></div>' + etoilesForm('tech', note || 0) + '</div>');
 const lireNotes = (estCompo, c0) => {
   if (!estCompo) return { note: Number(valeur('et-tech')) || 0 };
   const notes = {};
-  for (const k of ['induction', 'approf', 'protocole', 'retour']) if (document.getElementById('et-' + k)) notes[k] = Number(valeur('et-' + k)) || 0;
+  for (const k of ['induction', 'renfo', 'approf', 'protocole', 'retour']) if (document.getElementById('et-' + k)) notes[k] = Number(valeur('et-' + k)) || 0;
   return { notes };
 };
 function formRattacher() {
@@ -2895,7 +3437,7 @@ VUES.reglages = () => {
     '<button class="btn large" data-a="modifconf" style="margin-bottom:10px">+ Ajouter une confusion</button>' +
     '<div class="etiquette">Mes coordonnées (notes d\'honoraires)</div>' + ch('nom', 'Nom') + ch('statut', 'Statut') + ch('activite', 'Activité') + ch('adresse', 'Adresse') + '<div class="deux">' + ch('siret', 'SIRET') + ch('tel', 'Téléphone') + '</div>' + ch('mail', 'Mail') + ch('tva', 'Mention TVA') +
     '<button class="btn plein large" data-a="sauveremetteur">Enregistrer mes coordonnées</button>' +
-    '<div class="discret" style="text-align:center;margin-top:30px">Entre Ciel et Terre · version 20</div></div>';
+    '<div class="discret" style="text-align:center;margin-top:30px">Entre Ciel et Terre · version 21</div></div>';
 };
 
 /* ---------- Fenêtres (formulaires) ---------- */
@@ -2903,6 +3445,7 @@ let formAct = null;
 let formInit = '';
 const etatForm = () => JSON.stringify([...document.querySelectorAll('#feuille input, #feuille select, #feuille textarea')].map(i => i.value));
 function ouvrir(titre, html, act) {
+  if ($('#voile').classList.contains('cache')) { history.pushState({ v: vue.v, p: vue.p, feuille: true }, ''); feuillePile = true; feuilleMorte = false; }
   $('#feuille').innerHTML = '<h3>' + esc(titre) + '</h3>' + html;
   $('#voile').classList.remove('cache'); formAct = act || {};
   formInit = etatForm();
@@ -2912,7 +3455,11 @@ function fermerSiOk() {
   if (formModifie() && !confirm('Abandonner ce que tu as écrit ?')) return false;
   fermer(); return true;
 }
-function fermer() { $('#voile').classList.add('cache'); $('#feuille').innerHTML = ''; formAct = null; }
+function fermer() {
+  $('#voile').classList.add('cache'); $('#feuille').innerHTML = ''; formAct = null;
+  if (history.state && history.state.feuille) feuilleMorte = true;
+  feuillePile = false;
+}
 const valeur = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
 const champ = (id, l, v, type, extra) => '<div class="champ"><label for="' + id + '">' + l + '</label>' + (type === 'textarea' ? '<textarea id="' + id + '" ' + (extra || '') + '>' + esc(v) + '</textarea>' : '<input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(v) + '" ' + (extra || '') + '>') + '</div>';
 const boutonsForm = (sup) => '<div class="rangee" style="margin-top:10px">' + (sup ? '<button class="btn danger" data-a="f-sup">Supprimer</button>' : '') + '<button class="btn" data-a="f-annuler">Annuler</button><button class="btn plein" data-a="f-ok">Enregistrer</button></div>';
@@ -3019,22 +3566,22 @@ function formNoterApres(r, apres) {
   let choix = null; // { type, titre, techId, c0, sid }
   const lire = v => {
     if (v.startsWith('s:')) { const x = sp.find(y => y.id === v.slice(2)); return x && { type: 'compo', titre: x.titre, c0: x.compo, sid: x.id }; }
-    if (v.startsWith('p:')) { const x = tousParcours().find(y => y.id === v.slice(2)); return x && { type: 'compo', titre: x.nom, c0: { face: x.face || 'celeste', induction: x.induction || '', approf: x.approf || '', voyage: (x.voyage || []).slice(), retour: x.retour || '', safe: !!x.safe } }; }
+    if (v.startsWith('p:')) { const x = tousParcours().find(y => y.id === v.slice(2)); return x && { type: 'compo', titre: x.nom, c0: { face: x.face || 'celeste', induction: x.induction || '', renfo: x.renfo || '', approf: x.approf || '', voyage: (x.voyage || []).slice(), retour: x.retour || '', safe: !!x.safe } }; }
     if (v.startsWith('t:')) { const id = v.slice(2); return TECHNIQUES[id] && { type: 'technique', titre: TECHNIQUES[id].nom, techId: id }; }
     if (v === 'autre') return { type: 'libre' };
     if (v === 'atelier' && compo) return { type: 'compo', titre: 'Séance composée', c0: JSON.parse(JSON.stringify(compo)) };
-    if (v === 'composer') return { type: 'compo', titre: 'Séance composée', c0: { face: 'celeste', induction: '', approf: '', voyage: [], retour: '', liaisons: {} }, composer: true };
+    if (v === 'composer') return { type: 'compo', titre: 'Séance composée', c0: { face: 'celeste', induction: '', renfo: '', approf: '', voyage: [], retour: '', liaisons: {} }, composer: true };
     return null;
   };
   // Composer après coup : un choix par étape, comme dans l'Atelier
   const selEtape = (id, lab, types, face, v) => '<div class="champ"><label for="' + id + '">' + lab + '</label><select id="' + id + '"><option value="">—</option>' +
     types.map(t => briquesDe(t, face).map(b => '<option value="' + b.id + '"' + (b.id === v ? ' selected' : '') + '>' + esc(b.nom) + '</option>').join('')).join('') + '</select></div>';
   const formComposer = c0 => '<div class="champ"><label for="cface">Côté</label><select id="cface"><option value="celeste"' + (c0.face === 'celeste' ? ' selected' : '') + '>Céleste</option><option value="terrestre"' + (c0.face === 'terrestre' ? ' selected' : '') + '>Terrestre</option></select></div>' +
-    selEtape('cind', 'Induction', ['induction'], c0.face, c0.induction) + selEtape('capp', 'Approfondissement', ['approf'], c0.face, c0.approf) +
-    [0, 1, 2].map(i => selEtape('cvoy' + i, 'Le voyage · brique ' + (i + 1), TYPES_VOYAGE, c0.face, (c0.voyage || [])[i])).join('') +
+    selEtape('cind', 'Induction', ['induction'], c0.face, c0.induction) + selEtape('cren', 'Renforcement', ['renfo'], c0.face, c0.renfo) + selEtape('capp', 'Approfondissement', ['approf'], c0.face, c0.approf) +
+    [0, 1, 2].map(i => selEtape('cvoy' + i, (c0.face === 'terrestre' ? 'Le protocole' : 'Le voyage') + ' · brique ' + (i + 1), TYPES_VOYAGE, c0.face, (c0.voyage || [])[i])).join('') +
     selEtape('cret', 'Retour', ['retour'], c0.face, c0.retour) + '<div id="cnotes"></div>';
-  const lireComposer = () => ({ liaisons: {}, face: valeur('cface'), induction: valeur('cind'), approf: valeur('capp'), voyage: [0, 1, 2].map(i => valeur('cvoy' + i)).filter(Boolean), retour: valeur('cret') });
-  const notesComposer = () => { const c0 = choix.c0, ok = ['induction', 'approf', 'protocole', 'retour'].some(k => aPart(c0, k)), garde = {}; for (const k of ['induction', 'approf', 'protocole', 'retour']) garde[k] = Number(valeur('et-' + k)) || 0; $('#cnotes').innerHTML = ok ? '<div class="etiquette" style="margin-top:6px">Comment ça a convenu</div>' + lignesNotes(true, c0, garde, 0) : ''; };
+  const lireComposer = () => ({ liaisons: {}, face: valeur('cface'), induction: valeur('cind'), renfo: valeur('cren'), approf: valeur('capp'), voyage: [0, 1, 2].map(i => valeur('cvoy' + i)).filter(Boolean), retour: valeur('cret') });
+  const notesComposer = () => { const c0 = choix.c0, ok = ['induction', 'renfo', 'approf', 'protocole', 'retour'].some(k => aPart(c0, k)), garde = {}; for (const k of ['induction', 'renfo', 'approf', 'protocole', 'retour']) garde[k] = Number(valeur('et-' + k)) || 0; $('#cnotes').innerHTML = ok ? '<div class="etiquette" style="margin-top:6px">Comment ça a convenu</div>' + lignesNotes(true, c0, garde, 0) : ''; };
   ouvrir('Noter la séance', '<div class="discret" style="text-align:center;margin:-10px 0 16px">' + esc(nomClient(c)) + ' · ' + esc(dateCourte(r.date)) + (r.heure ? ' · ' + esc(r.heure) : '') + '</div>' +
     '<div class="champ"><label for="nfait">Ce qui a été fait</label><select id="nfait">' + sel + '</select></div>' +
     '<div id="nnotes"></div>' +
@@ -3042,7 +3589,7 @@ function formNoterApres(r, apres) {
     etoile: etoileClic,
     ok() {
       if (!choix) return toast('Choisis ce qui a été fait.');
-      if (choix.composer && !['induction', 'approf', 'protocole', 'retour'].some(k => aPart(choix.c0, k))) return toast('Choisis au moins une brique.');
+      if (choix.composer && !['induction', 'renfo', 'approf', 'protocole', 'retour'].some(k => aPart(choix.c0, k))) return toast('Choisis au moins une brique.');
       let titre = choix.titre;
       if (choix.type === 'libre') { titre = valeur('ntitre'); if (!titre) return toast('Écris un titre pour cette séance.'); }
       const estCompo = choix.type === 'compo';
@@ -3429,6 +3976,7 @@ document.addEventListener('click', ev => {
     case 'noterlecon': return formLeconSeance();
     case 'son': return fenetreSon();
     case 'fiche': { const ids = briquesFiche(vue.p.id); return ids.length && ouvrirFiche(ids, 0); }
+    case 'fichebib': return brique(d.id) && ouvrirFiche([d.id], 0, null, true);
     case 'sonauto': D.son.auto = !D.son.auto; enregistrer(); { const y = scrollY; rendre(); window.scrollTo(0, y); } return;
     case 'ecouter': { const sel = document.getElementById(d.sel); if (!sel) return; if (SON.on && SON.cle === sel.value) return arreterSon(); return jouerSon(sel.value); }
     case 'ajoutmusique': return $('#fichiermus').click();
@@ -3441,7 +3989,14 @@ document.addEventListener('click', ev => {
     case 'modifjeuo': return formJeuOrigine(JEUX.find(x => x.id === d.id));
     case 'sommaire': return aller('technique', { id: vue.p.id, sommaire: true });
     case 'saut': cibleEtape = Number(d.i); return retour();
-    case 'lecture': return basculerLecture();
+    case 'lecture': {
+      // Version 21 : sur une technique ouverte seule, le premier ▶ lance aussi le son de fond
+      if (!lecture.on && vue.v === 'technique' && !vue.p.sommaire && !SON.on) {
+        const t = tech(vue.p.id), cle = 'technique:' + vue.p.id;
+        if (t && !t.auto && sonAutoVue !== cle) { sonAutoVue = cle; sonSeance(); }
+      }
+      return basculerLecture();
+    }
     case 'vitesse': return changerVitesse(Number(d.d));
     case 'taille': return setTaille(tailleActuelle() + Number(d.d) * 0.1, true);
     case 'pdftech': {
@@ -3584,7 +4139,7 @@ document.addEventListener('click', ev => {
     case 'parcours': {
       const x = tousParcours().find(z => z.id === d.id); if (!x) return;
       const go = () => {
-        for (const k of ['induction', 'approf', 'retour']) compo[k] = (x[k] && brique(x[k])) ? x[k] : '';
+        for (const k of ['induction', 'renfo', 'approf', 'retour']) compo[k] = (x[k] && brique(x[k])) ? x[k] : '';
         if (x.safe != null) compo.safe = !!x.safe;
         compo.voyage = (x.voyage || []).filter(id => brique(id)); syncVoyage(compo); garderCompo();
         const y = scrollY; rendre(); window.scrollTo(0, y); toast('Séance prête : tu peux encore changer une brique');
@@ -3933,7 +4488,7 @@ VUES.lecon = p => {
   fond('ciel');
   const l = D.lecons.find(x => x.id === p.id); if (!l) return VUES.bases();
   return barre(l.titre, lecteurHTML() + '<button class="pastille" data-a="taille" data-d="-1" aria-label="Texte plus petit">A−</button><button class="pastille" data-a="taille" data-d="1" aria-label="Texte plus grand">A+</button><button class="pastille" data-a="modiflecon" data-id="' + l.id + '">Modifier</button>') +
-    '<div class="page technique lecon"><section class="etape"><div class="int"><div class="romain">Les bases</div><h2>' + esc(l.titre) + '</h2>' + orne('✦') + corpsEtape({ b: leconEnBlocs(l.texte) }) + '</div></section></div>';
+    '<div class="page technique lecon"><section class="etape"><div class="int"><div class="romain">Les bases</div><h2>' + esc(l.titre) + '</h2>' + orne('✦') + (l.schema ? schemaHTML(l.texte) : corpsEtape({ b: leconEnBlocs(l.texte) })) + '</div></section></div>';
 };
 function formLecon(l) {
   l = l || {};
@@ -4122,7 +4677,7 @@ VUES.apercu = () => {
   const terre = compo.face === 'terrestre';
   fond(terre ? 'terre' : 'ciel'); if (terre) $('#app').className = 'terre';
   const t = construire(compo), ind = brique(compo.induction);
-  const plan = [['induction', 'Induction'], ['approf', 'Approfondissement'], ['protocole', 'Protocole'], ['retour', 'Retour']].map(([k, l]) => {
+  const plan = [['induction', 'Induction'], ['renfo', 'Renforcement'], ['approf', 'Approfondissement'], ['protocole', 'Protocole'], ['retour', 'Retour']].map(([k, l]) => {
     if (k === 'protocole') return voyageDe(compo).map(id => { const b = brique(id); return '<div class="planl"><span>' + esc((TYPES.find(t => t[0] === b.type) || ['', l])[1]) + '</span><b>' + esc(b.nom) + '</b><em>≈ ' + b.min + ' min</em></div>'; }).join('');
     const b = brique(compo[k]); if (!b) return '';
     return '<div class="planl"><span>' + l + '</span><b>' + esc(b.nom) + '</b><em>≈ ' + b.min + ' min</em></div>' + (k === 'induction' && compo.safe && !ind.ancre ? '<div class="planl"><span>Endroit safe</span><b>Avec l\'ancrage pouce-index</b><em>≈ 4 min</em></div>' : '');
@@ -4365,6 +4920,7 @@ function reglerVolume(v) {
 }
 const faceSeance = () => vue.p && vue.p.terre ? 'terrestre' : 'celeste';
 // Au lancement de la séance
+let sonAutoVue = '';
 function sonSeance() { if (D.son.auto && D.son[faceSeance()] !== 'aucun') jouerSon(D.son[faceSeance()]); }
 const boutonSon = () => '<button class="pastille son' + (SON.on ? ' on' : '') + '" data-a="son" id="btnson" aria-label="Son de fond">♪</button>';
 function majSon() {
@@ -4844,25 +5400,26 @@ function briquesFiche(pid) {
   if (pid === 'compo') c0 = compo;
   else if (pid && pid.startsWith('seance:')) { const [, cid, sid] = pid.split(':'), cl = client(cid), x = cl && (cl.seances || []).find(y => y.id === sid); c0 = x && x.compo; }
   let ids;
-  if (c0) ids = [c0.induction, c0.approf, ...voyageDe(c0), c0.retour];
+  if (c0) ids = [c0.induction, c0.renfo, c0.approf, ...voyageDe(c0), c0.retour];
   else {
     const pref = pid === 'tunnel' ? 'tunnel-vie' : pid;
     ids = BRIQUES.filter(b => b.id === pref || b.id.startsWith(pid + '-')).map(b => b.id);
   }
-  return ids.filter((id, i) => id && ids.indexOf(id) === i && brique(id) && FICHE_TYPES.includes(brique(id).type));
+  return ids.filter((id, i) => id && ids.indexOf(id) === i && brique(id) && (FICHE_TYPES.includes(brique(id).type) || texteFiche(id)));
 }
-const ongletFiche = (ids, x) => { const ty = brique(x).type, n = { induction: 'Induction', approf: 'Approfondissement', protocole: 'Protocole' }[ty]; return ids.filter(y => brique(y).type === ty).length > 1 ? brique(x).nom : n; };
-function ouvrirFiche(ids, i, retourA) {
+const ongletFiche = (ids, x) => { const ty = brique(x).type, n = { induction: 'Induction', renfo: 'Renforcement', approf: 'Approfondissement', passage: 'Passage', protocole: 'Protocole', apres: 'Après', retour: 'Retour' }[ty] || brique(x).nom; return ids.filter(y => brique(y).type === ty).length > 1 ? brique(x).nom : n; };
+// Version 21 : la fiche se modifie seulement depuis la Bibliothèque (modif = true) ; ailleurs, lecture seule
+function ouvrirFiche(ids, i, retourA, modif) {
   const id = ids[i], b = brique(id); if (!b) return;
-  const t = texteFiche(id), lancee = seanceLancee(), mod = D.fiches && D.fiches[id] != null;
+  const t = texteFiche(id), lancee = !modif || seanceLancee(), mod = D.fiches && D.fiches[id] != null;
   let h = '';
   if (ids.length > 1) h += '<div class="segments" style="margin:-4px 0 14px">' + ids.map((x, j) => '<button class="' + (j === i ? 'on' : '') + '" data-a="f-autre" data-i="' + j + '">' + esc(ongletFiche(ids, x)) + '</button>').join('') + '</div>';
   h += '<div class="discret" style="text-align:center;margin:-6px 0 12px">' + '≈ ' + b.min + ' min' + (mod ? ' · modifiée' : '') + '</div>';
-  h += '<div class="fiche">' + (t ? ficheHTML(t) : '<div class="discret">Pas encore de fiche pour cette brique.</div>') + '</div>';
+  h += '<div class="fiche">' + (t ? ficheHTML(t) : '<div class="discret">Pas encore de fiche pour cette brique.' + (modif ? '' : ' Tu peux l\'écrire depuis la Bibliothèque.') + '</div>') + '</div>';
   h += '<div class="rangee" style="margin-top:16px">' + (lancee ? '' : '<button class="btn" data-a="f-modif">' + (t ? 'Modifier la fiche' : 'Écrire la fiche') + '</button>') + '<button class="btn plein" data-a="f-fermerfiche">Fermer</button></div>';
   ouvrir('Fiche pratique · ' + b.nom, h, {
-    autre(el) { ouvrirFiche(ids, Number(el.dataset.i), retourA); },
-    modif() { formFiche(id, () => ouvrirFiche(ids, i, retourA)); },
+    autre(el) { ouvrirFiche(ids, Number(el.dataset.i), retourA, modif); },
+    modif() { formFiche(id, () => ouvrirFiche(ids, i, retourA, modif)); },
     fermerfiche() { fermer(); if (retourA) retourA(); }
   });
 }
