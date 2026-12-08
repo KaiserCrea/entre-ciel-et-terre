@@ -1,5 +1,5 @@
 // Entre Ciel et Terre — fonctionnement hors ligne
-const VERSION = 'ect-v23';
+const VERSION = 'ect-v24';
 const FICHIERS = [
   './',
   './index.html',
