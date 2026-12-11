@@ -562,6 +562,30 @@ input[type=range].volume{width:100%;accent-color:var(--argent2)}
 #chrono{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(62px + env(safe-area-inset-top));z-index:20;font-family:var(--caps);font-size:calc(10px * var(--taille2));letter-spacing:2px;color:var(--doux);background:#0b10208c;border:0.5px solid #ffffff14;border-radius:12px;padding:4px 9px;pointer-events:none}
 #chrono.terre{background:#170b068c}
 .lit #chrono{opacity:.5}
+/* ---------- Version 25 ---------- */
+/* Le compteur : en bas à gauche, à la taille de la pastille d'enregistrement, lisible pendant le défilement ; doré à la durée prévue */
+#chrono{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;font-family:var(--sans);font-size:calc(14px * var(--taille2));letter-spacing:.5px;font-variant-numeric:tabular-nums;color:var(--argent2);background:#0b1020e8;border:0.5px solid #dfe5f366;border-radius:22px;padding:9px 14px;box-shadow:0 6px 20px #0008;transition:color .8s,border-color .8s,box-shadow .8s}
+#chrono.terre{background:#170b06e8}
+.lit #chrono{opacity:1}
+#chrono.haut{bottom:calc(58px + 18px * var(--taille2) + env(safe-area-inset-bottom))}
+#chrono.atteint{color:#ffd27a;border-color:#ffd27aaa;box-shadow:0 6px 20px #0008,0 0 16px #ffd27a33}
+/* Le fil de ses vies */
+.fil-b{border:0.5px solid var(--trait);border-radius:16px;background:#0b1020c4;padding:2px 12px;margin-bottom:6px}
+.fil-l{display:grid;grid-template-columns:minmax(96px,24%) 1fr auto;gap:12px;align-items:baseline;width:100%;text-align:left;border:0;border-bottom:0.5px solid var(--trait);background:none;color:var(--texte);padding:12px 2px;font-size:calc(15px * var(--taille2))}
+.fil-l:last-child{border-bottom:0}
+.fil-l .fe{font-family:var(--serif);font-size:calc(19px * var(--taille2));color:#f3d58a}
+.fil-l .ft{color:#dfe5f3;min-width:0}
+.fil-l .fm{color:#cfd6e6;font-style:italic;text-align:right}
+.fil-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.fil-c div{border:0.5px solid var(--trait);border-left:2px solid #f3d58a;border-radius:0 12px 12px 0;padding:8px 10px;background:#0b1020c4}
+.fil-c small{display:block;font-family:var(--caps);font-size:calc(9px * var(--taille2));letter-spacing:1.5px;color:var(--doux);text-transform:uppercase;margin-bottom:3px}
+.fil-c b{font-weight:400;color:#f3f5fb;font-size:calc(16px * var(--taille2))}
+.fil-p{border:0.5px solid var(--trait);border-radius:14px;padding:12px 14px;background:#0b1020c4;margin-bottom:10px}
+.fil-p .n{font-family:var(--serif);font-size:calc(20px * var(--taille2));color:#f3f5fb}
+.fil-p .n small{font-family:var(--sans);font-size:calc(13px * var(--taille2));color:var(--doux);margin-left:4px}
+.fil-p .r{margin-top:6px;color:#cfd6e6;font-size:calc(15px * var(--taille2));line-height:1.6}
+.fil-p em{font-style:normal;color:#f3d58a}
+.fil-relie{white-space:pre-line;font-size:calc(17px * var(--taille2));line-height:1.6;color:#dfe5f3}
 </style>
 </head>
 <body>
@@ -2526,6 +2550,126 @@ Et imagine maintenant la prochaine fois où une situation comme celle-ci se pré
 // Le premier endroit safe : le texte de l'étape « L'endroit safe » de Rhéa Powers, copié et séparé (modifier l'un ne change plus l'autre)
 BRIQUES.push({ id: 'safe-rhea', type: 'safe', face: 'deux', min: 4, nom: "L'endroit safe", src: 'Rhéa Powers', etapes: [{ r: 'x', titre: "L'endroit safe", k: 'safe:rhea', b: JSON.parse(JSON.stringify(SAFE.b)) }] });
 
+/* ---------- Version 25 : deux retours, l'état Esdaile développé, le tunnel renommé, les inductions rangées pour le client ---------- */
+BRIQUES.splice(BRIQUES.findIndex(b => b.id === 'allemann-retour') + 1, 0,
+  brique21('retour-douceur', 'retour', 'deux', 3, 'Le retour en douceur', 'Le corps, puis un compte de 1 à 5', `Dans quelques instants, tu vas revenir ici, tranquillement, à ton rythme.
+
+Tout ce que tu as vécu aujourd'hui, tout ce qui est bon pour toi, reste avec toi… et continue son chemin en toi, dans les jours et les semaines qui viennent.
+
+Maintenant, toutes les parties de toi se rassemblent… et reviennent pleinement ici… dans ton corps… dans ta vie d'aujourd'hui.
+
+Ton corps retrouve toutes ses sensations habituelles… tes bras… tes jambes… ta tête… Tout redevient comme d'habitude… ton corps est libre de bouger comme tu le veux.
+
+Je vais compter de un à cinq. À cinq, tu ouvriras les yeux, pleinement là, l'esprit clair, avec une belle énergie.
+
+Un… ta respiration devient plus ample… l'énergie commence à revenir dans ton corps.
+Deux… tu sens à nouveau ton dos, tes jambes, bien en appui… tu peux bouger un peu les doigts… les orteils…
+Trois… les sons de la pièce deviennent plus nets… ton esprit s'éclaircit…
+Quatre… prends une bonne inspiration… étire-toi si tu en as envie… tu es presque là…
+Cinq… tu ouvres les yeux… pleinement là… ici et maintenant… l'esprit clair.
+
+Prends tout le temps qu'il te faut… Bon retour.
+
+# Une fois les yeux ouverts
+(Laisser un moment de calme, sans faire de remarque en passant : la personne reste encore réceptive.)
+(Laisser la personne se redresser doucement : se lever trop vite peut faire tourner la tête.)
+(Tête lourde ou mal de tête : faire une courte réinduction, puis un nouveau compte bien plus lent, avec des suggestions de mieux-être.)`),
+  brique21('retour-sens', 'retour', 'deux', 3, 'Le retour par les sens', 'Les sens, puis trois respirations', `Maintenant, tu vas pouvoir revenir… à ton rythme… en emportant avec toi tout ce que tu as reçu aujourd'hui.
+
+Ce qui a trouvé sa place en toi y reste… et continue d'agir, tranquillement, dans ta vie de tous les jours.
+
+Toutes les parties de toi se retrouvent… et reviennent ici… dans ce corps… dans ce moment.
+
+Ton corps reprend ses sensations de tous les jours… son poids habituel… sa liberté de mouvement.
+
+Écoute d'abord les sons autour de toi… les sons de la pièce… les sons du dehors…
+
+Sens tout ce qui te porte… le contact de tes vêtements… l'air sur ton visage…
+
+Remarque la lumière, derrière tes paupières…
+
+Laisse ta respiration devenir plus ample… plus vivante… et tes mains, tes pieds, bouger un peu… comme ils en ont envie…
+
+Maintenant, prends trois grandes respirations. À chacune, l'énergie monte en toi. À la troisième, tu ouvres les yeux.
+
+La première… l'énergie se réveille dans ton corps…
+
+La deuxième… tout s'éclaire en toi…
+
+La troisième… tu ouvres les yeux… et tu es là… ici… aujourd'hui.
+
+Bienvenue dans ta journée.
+
+# Une fois les yeux ouverts
+(Laisser un moment de calme, sans faire de remarque en passant : la personne reste encore réceptive.)
+(Laisser la personne se redresser doucement : se lever trop vite peut faire tourner la tête.)
+(Tête lourde ou mal de tête : faire une courte réinduction, puis un nouveau compte bien plus lent, avec des suggestions de mieux-être.)`)
+);
+{ // L'état Esdaile développé : le texte d'origine gardé mot pour mot, une descente plus lente, une partie « Au niveau C »
+  const b = BRIQUES.find(x => x.id === 'esdaile');
+  b.min = 10;
+  b.etapes = [
+    { r: 'x', titre: 'Le poing', b: texte21(`(À faire quand la transe est déjà profonde. Exploration de l'hypnose profonde, pour des séances spécifiques.)
+
+Tu sais comment serrer ton poing très fort… jusqu'à une tension extrême… tous les doigts serrés… la main dure comme de la pierre…
+Et tu sais aussi comment le relâcher complètement… les doigts qui se déplient… la main qui s'ouvre… jusqu'à la détente ultime.
+Ton esprit sait faire exactement la même chose… lâcher… encore… et encore… jusqu'à une détente que tu ne connais pas encore.
+
+Dans l'état où tu es, il y a encore trois niveaux. Nous allons les appeler A, B et C. Le niveau C est le niveau ultime de détente.
+Chaque niveau est au moins deux fois plus profond que le précédent… et plus tu descendras, plus tu te sentiras bien… merveilleusement bien.`) },
+    { r: 'x', titre: 'Le niveau A', b: texte21(`Je vais maintenant te demander de descendre au niveau A, en doublant ta détente… par un escalator, un escalier roulant, ou tout autre moyen que tu choisis.
+Laisse-toi porter… sans rien faire… le mouvement est doux, régulier… il t'emmène vers le bas, tout seul… Et à mesure que tu descends, ton corps se relâche encore… ta respiration devient plus lente… plus profonde…
+Quand tu seras au niveau A, tu verras une pancarte A. Tu me le feras savoir en disant « A » à voix haute.
+Va au niveau A !
+
+(Il dit : « A ». Laisser le temps.)
+
+Très bien ! Maintenant, je vais compter de 10 à 1, et à chaque chiffre tu vas continuer à t'approfondir.
+Dix… neuf… huit… chaque chiffre t'emmène plus loin… sept… six… tout ton corps se fond dans cette détente… cinq… quatre… ton esprit devient calme… si calme… trois… deux… un.
+C'est bien… mais tu peux aller encore beaucoup plus profond !`) },
+    { r: 'x', titre: 'Le niveau B', b: texte21(`Maintenant, va au niveau B. Prends l'escalator et descends jusqu'au niveau B… il t'emmène plus bas encore… plus loin que tout ce que tu as connu jusqu'ici…
+Tu vois une pancarte avec une flèche B. Ta détente va encore doubler, ou même plus.
+Les bruits de la pièce s'éloignent… ils n'ont plus d'importance… seule ma voix t'accompagne… Et parler te demande de plus en plus d'effort… ta voix devient lointaine… lourde…
+En arrivant, tu verras une pancarte avec la lettre B. Ce sera difficile de prononcer « B »… mais essaie.
+
+(Il dit « B », difficilement. Laisser le temps.)
+
+Voilà, tu as atteint le niveau B !
+Remarque comme c'est bon, d'être ici… comme tout devient simple… tranquille… lointain…`) },
+    { r: 'x', titre: 'Le niveau C', b: texte21(`Maintenant, nous allons aller encore plus profond. Suis la pancarte C, et descends jusqu'au niveau C, la base ultime de ta détente, ton niveau le plus profond.
+Plus tu t'en approches, plus tu te sens bien… un bien-être immense, paisible, qui t'enveloppe complètement…
+Quand tu seras au niveau C, il te sera impossible de parler. Et ça n'aura plus aucune importance : tu seras si bien que tu voudras simplement rester là.
+Allez, maintenant… au niveau C !
+
+(Laisser le temps. Au niveau C, il ne parle plus. Au moins une minute de silence. Observer la respiration, le visage, l'immobilité.)`) },
+    { r: 'x', titre: 'Au niveau C', b: texte21(`C'est ça… tu es au niveau C… la base ultime de ta détente…
+Tout ton corps repose… parfaitement immobile… parfaitement à l'aise…
+Ton esprit flotte dans un calme immense…
+Rien à faire… rien à dire… simplement être là… et tu peux rester dans ce calme, pendant que ma voix t'accompagne.
+
+(Pas de retour ici : c'est le compte final de la séance qui ramène. Pour finir, prévoir un retour lent, qui rend au corps ses sensations avant le compte, comme le retour en douceur.)`) }
+  ];
+}
+BRIQUES.find(x => x.id === 'tunnel-vie').nom = "L'exploration de la vie antérieure";
+// Les techniques d'auteur restent entières (Rhéa Powers, Brian Weiss, Allemann) : leurs briques ne sont plus proposées dans l'atelier
+// ni dans la Bibliothèque, mais restent lisibles pour les séances et parcours qui les utilisent déjà. La poignée de main : jeu seulement.
+// Restent proposés : leurs comptes de retour (neutres) et l'endroit safe.
+const RETIREES = new Set(['rhea-install', 'rhea-piece', 'rhea-regression', 'weiss-lumiere', 'weiss-compte', 'weiss-regression', 'allemann-lieu', 'allemann-souffle', 'projection-futur', 'poignee']);
+// Les inductions, de la plus mentale à la plus légère, pour le client ; les tiennes à la fin
+const INDUCTIONS_GROUPES = [
+  ['Pour un client très mental', ['triplebind', 'questinductif', 'ecriture', 'vogt', 'trois21']],
+  ['Entre les deux', ['univers', 'elman', 'assodisso', 'autogene']],
+  ['Pour un client qui se laisse aller', ['rapprochent', 'visage', 'slam']]
+];
+const ORDRE_INDUCTIONS = INDUCTIONS_GROUPES.flatMap(g => g[1]);
+const groupesInductions = l => {
+  const pris = new Set(), out = [];
+  for (const [t, ids] of INDUCTIONS_GROUPES) { const g = ids.map(id => l.find(b => b.id === id)).filter(Boolean); g.forEach(b => pris.add(b.id)); if (g.length) out.push([t, g]); }
+  const reste = l.filter(b => !pris.has(b.id));
+  if (reste.length) out.push(['Mes inductions', reste]);
+  return out;
+};
+
 for (const b of BRIQUES) {
   if (b.avant && !b.avant.k) b.avant.k = b.id + ':avant';
   if (b.apres && !b.apres.k) b.apres.k = b.id + ':apres';
@@ -2728,6 +2872,8 @@ function migrer() {
     separerChezLui(D.questionsVA);
     D.version = 24; enregistrer();
   }
+  // Version 25 : plusieurs inductions et approfondissements dans l'atelier (les séances déjà gardées restent valables telles quelles)
+  if (D.version < 25) { D.version = 25; enregistrer(); }
   if (!D.son || typeof D.son !== 'object') D.son = SON_DEFAUT();
   for (const [k, v] of Object.entries(SON_DEFAUT())) if (D.son[k] === undefined) D.son[k] = v;
   if (!Array.isArray(D.musiques)) D.musiques = [];
@@ -2909,6 +3055,7 @@ function rendre() {
   majLecteur();
   majEnr();
   egaliser();
+  try { majChrono(); } catch (e) {} // version 25 : le compteur suit tout de suite la page affichée
 }
 function barre(titre, actions, sansRetour) {
   return '<div class="barre">' + (sansRetour ? '<span style="width:70px"></span>' : '<button class="retour" data-a="retour">‹ Retour</button>') + '<h1>' + esc(titre) + '</h1><div class="act">' + (actions || '<span style="width:70px"></span>') + '</div></div>';
@@ -3271,15 +3418,15 @@ function brique(id) {
 }
 const faceBrique = b => b.perso ? (b.face || 'deux') : (D.faces['b:' + b.id] || b.face);
 const faceTech = id => D.faces['t:' + id] || FACE_TECH[id] || 'celeste';
-const briquesDe = (type, face) => [...BRIQUES.map(b => brique(b.id)), ...(D.briques || []).map(u => brique(u.id))].filter(b => b.type === type && !D.caches['b:' + b.id] && (faceBrique(b) === 'deux' || faceBrique(b) === face));
+const briquesDe = (type, face) => [...BRIQUES.map(b => brique(b.id)), ...(D.briques || []).map(u => brique(u.id))].filter(b => b.type === type && !D.caches['b:' + b.id] && !RETIREES.has(b.id) && (faceBrique(b) === 'deux' || faceBrique(b) === face));
 const choixFace = (cle, v, rouvrir) => '<div class="segments">' + [['celeste', 'Céleste'], ['terrestre', 'Terrestre'], ['deux', 'Les deux'], ['jeux', 'Jeux hypnotiques']].map(([k, t]) => '<button class="' + (v === k ? 'on' : '') + '" data-a="face" data-cle="' + cle + '" data-f="' + k + '"' + (rouvrir ? ' data-r="' + rouvrir + '"' : '') + '>' + t + '</button>').join('') + '</div>';
 function lireBrique(id) {
   const b = brique(id); if (!b) return;
   const etapes = [b.avant, ...b.etapes, b.apres].filter(Boolean);
   const enVoyage = TYPES_VOYAGE.includes(b.type);
-  const sel = compo && (enVoyage ? voyageDe(compo).includes(b.id) : compo[b.type] === b.id);
+  const sel = compo && (enVoyage ? voyageDe(compo).includes(b.id) : LISTES[b.type] ? listeDe(compo, b.type).includes(b.id) : compo[b.type] === b.id);
   const btnChoix = '<button class="btn plein" data-a="f-choisir">' + (sel ? 'Retirer de la séance' : 'Choisir cette brique') + '</button>';
-  let h = '<div class="outils-l"><button class="pastille" data-a="taille" data-d="-1">A−</button><button class="pastille" data-a="taille" data-d="1">A+</button>' + (b.perso ? '' : '<button class="pastille" data-a="f-renommer">Renommer</button>') + (FICHE_TYPES.includes(b.type) ? '<button class="pastille" data-a="f-fiche">Fiche pratique</button>' : '') + '</div>';
+  let h = '<div class="outils-l"><button class="pastille" data-a="taille" data-d="-1">A−</button><button class="pastille" data-a="taille" data-d="1">A+</button>' + (b.perso ? '' : '<button class="pastille" data-a="f-renommer">Renommer</button>') + ((FICHE_TYPES.includes(b.type) || texteFiche(b.id)) ? '<button class="pastille" data-a="f-fiche">Fiche pratique</button>' : '') + '</div>';
   h += '<div class="discret" style="text-align:center;margin:0 0 14px">' + esc((TYPES.find(t => t[0] === b.type) || ['', ''])[1]) + ' · ' + esc(b.src) + ' · ≈ ' + b.min + ' min</div>';
   h += '<div class="etiquette" style="margin-top:0">Rangée dans</div>' + choixFace(b.perso ? 'u:' + b.id : 'b:' + b.id, faceBrique(b), b.id);
   h += '<div class="rangee" style="margin:14px 0 6px">' + btnChoix + '<button class="btn" data-a="f-annuler">Fermer</button></div>';
@@ -3289,7 +3436,7 @@ function lireBrique(id) {
   if (b.perso) h += '<button class="btn large" data-a="f-modifperso">Modifier cette brique</button>';
   h += '<div class="rangee" style="margin-top:14px">' + btnChoix + '</div>';
   ouvrir(b.nom, h, {
-    choisir() { if (enVoyage) { compo.voyage = sel ? voyageDe(compo).filter(x => x !== b.id) : [...voyageDe(compo), b.id]; syncVoyage(compo); } else compo[b.type] = sel ? '' : b.id; garderCompo(); fermer(); const y = scrollY; rendre(); window.scrollTo(0, y); },
+    choisir() { if (enVoyage) { compo.voyage = sel ? voyageDe(compo).filter(x => x !== b.id) : [...voyageDe(compo), b.id]; syncVoyage(compo); } else if (LISTES[b.type]) { const l = listeDe(compo, b.type); if (sel) l.splice(l.indexOf(b.id), 1); else if (l.length >= MAX_LISTE) return toast(MAX_TXT[b.type]); else l.push(b.id); compo[LISTES[b.type]] = l; syncListes(compo); } else compo[b.type] = sel ? '' : b.id; garderCompo(); fermer(); const y = scrollY; rendre(); window.scrollTo(0, y); },
     modif(el) { formEtape(etapes[Number(el.dataset.i)], () => { rendre(); lireBrique(id); }); },
     modifperso() { formBrique((D.briques || []).find(x => x.id === id)); },
     fiche() { ouvrirFiche([id], 0, () => lireBrique(id)); },
@@ -3306,29 +3453,32 @@ function lireBrique(id) {
 // Version 16 : le voyage (liste ordonnée) et les thèmes
 const voyageDe = c => !c ? [] : (Array.isArray(c.voyage) ? c.voyage : (c.protocole ? [c.protocole] : [])).filter(id => brique(id));
 const syncVoyage = c => { if (!c) return; c.voyage = voyageDe(c); c.protocole = c.voyage[0] || ''; };
+// Version 25 : jusqu'à 3 inductions et 3 approfondissements, dans l'ordre choisi (induction et approf gardent la première, pour les anciennes séances)
+const LISTES = { induction: 'inductions', approf: 'approfs' }, MAX_LISTE = 3, MAX_TXT = { induction: '3 inductions au maximum', approf: '3 approfondissements au maximum' };
+const listeDe = (c, t) => !c ? [] : (Array.isArray(c[LISTES[t]]) ? c[LISTES[t]] : (c[t] ? [c[t]] : [])).filter(id => brique(id));
+const syncListes = c => { if (!c) return; for (const t in LISTES) { const l = listeDe(c, t); c[LISTES[t]] = l; c[t] = l[0] || ''; } };
+const ancreDe = c => listeDe(c, 'induction').map(brique).filter(b => b.ancre).pop() || null;
+const themesAtelier = face => DOSSIERS.filter(([k]) => TYPES.some(([ty]) => briquesDe(ty, face).some(b => themeBrique(b) === k)));
 const nomVoyage = c => voyageDe(c).map(id => brique(id).nom).join(' → ');
 const themeBrique = b => b.perso ? 'tous' : (b.th || 'tous');
 const dansTheme = (b, th) => !th || themeBrique(b) === 'tous' || themeBrique(b) === th;
-const retirerBrique = (c, id) => { if (!c) return; for (const k of ['induction', 'sign', 'renfo', 'approf', 'retour']) if (c[k] === id) c[k] = ''; c.voyage = voyageDe(c).filter(x => x !== id); syncVoyage(c); };
-function raccords(c) {
-  const ind = brique(c.induction), ap = brique(c.approf), pr = brique(voyageDe(c)[0]);
+const retirerBrique = (c, id) => { if (!c) return; for (const k of ['induction', 'sign', 'renfo', 'approf', 'retour']) if (c[k] === id) c[k] = ''; c.voyage = voyageDe(c).filter(x => x !== id); syncVoyage(c); for (const t in LISTES) c[LISTES[t]] = listeDe(c, t).filter(x => x !== id); syncListes(c); };
+function raccords(c) { // version 25 : entre chaque brique, des inductions aux approfondissements puis au voyage
+  const chaine = [...listeDe(c, 'induction'), ...listeDe(c, 'approf')].map(brique), pr = brique(voyageDe(c)[0]);
+  if (pr) chaine.push(pr);
   const l = [];
-  if (ind && ap) {
-    if (ap.besoin && !(ind.fournit || []).includes(ap.besoin)) l.push({ cle: ap.besoin, de: ind.nom, vers: ap.nom });
-    else l.push({ de: ind.nom, vers: ap.nom });
-  }
-  const avantProt = ap || ind;
-  if (avantProt && pr) {
-    if (pr.besoin && !(avantProt.fournit || []).includes(pr.besoin)) l.push({ cle: pr.besoin, de: avantProt.nom, vers: pr.nom });
-    else l.push({ de: avantProt.nom, vers: pr.nom });
+  for (let k = 1; k < chaine.length; k++) {
+    const a = chaine[k - 1], b = chaine[k];
+    if (b.besoin && !(a.fournit || []).includes(b.besoin)) l.push({ cle: b.besoin, de: a.nom, vers: b.nom });
+    else l.push({ de: a.nom, vers: b.nom });
   }
   return l;
 }
-const dureeCompo = c => ['induction', 'sign', 'renfo', 'approf', 'retour'].reduce((s, k) => s + ((brique(c[k]) || {}).min || 0), 0) + voyageDe(c).reduce((s, id) => s + (brique(id).min || 0), 0) + (safeDe(c) && !(brique(c.induction) || {}).ancre ? ((brique(safeDe(c)) || {}).min || 4) : 0);
+const dureeCompo = c => ['sign', 'renfo', 'retour'].reduce((s, k) => s + ((brique(c[k]) || {}).min || 0), 0) + [...listeDe(c, 'induction'), ...listeDe(c, 'approf'), ...voyageDe(c)].reduce((s, id) => s + (brique(id).min || 0), 0) + (safeDe(c) && !ancreDe(c) ? ((brique(safeDe(c)) || {}).min || 4) : 0);
 function construire(c, titre) {
-  const ind = brique(c.induction), sg = brique(c.sign), rf = brique(c.renfo), ap = brique(c.approf), re = brique(c.retour);
+  const inds = listeDe(c, 'induction').map(brique), aps = listeDe(c, 'approf').map(brique), sg = brique(c.sign), rf = brique(c.renfo), re = brique(c.retour), ancre = inds.filter(b => b.ancre).pop(); // version 25 : jusqu'à 3 inductions et 3 approfondissements
   const vo = voyageDe(c).map(brique), pr = vo[0];
-  const ctx = { mots: c.mots || null, safe: !!safeDe(c), lieu: !!(ind && ind.lieu), piece: !!(ap && (ap.fournit || []).includes('piece')), ventre: vo.some(b => b.id === 'inutero') };
+  const ctx = { mots: c.mots || null, safe: !!safeDe(c), lieu: inds.some(b => b.lieu), piece: aps.some(b => (b.fournit || []).includes('piece')), ventre: vo.some(b => b.id === 'inutero') };
   const copie = e => estSuppr(e) ? null : ({ r: e.r ? 'x' : '', titre: e.brique ? e.titre : titreE(e), src: e, b: [...blocs(e)] });
   const lie = (etapes, cle) => {
     const l = etapes.map(copie).filter(Boolean);
@@ -3338,31 +3488,32 @@ function construire(c, titre) {
   };
   const rac = raccords(c), cleAvant = nom => (rac.find(r => r.cle && r.vers === nom) || {}).cle;
   let et = [];
-  for (const x of [...vo, ind, sg, rf, ap]) if (x && x.avant && !estSuppr(x.avant)) et.push({ ...copie(x.avant), r: '' });
-  if (ind) et = et.concat(ind.etapes.map(copie));
-  { const sf = brique(safeDe(c)); if (sf && ind && !ind.ancre) et = et.concat(sf.etapes.map(copie).filter(Boolean).map(e => ({ ...e, titre: sf.id === 'safe-rhea' ? sf.nom : "L'endroit safe · " + sf.nom }))); } // version 24 : l'endroit safe choisi
+  for (const x of [...vo, ...inds, sg, rf, ...aps]) if (x && x.avant && !estSuppr(x.avant)) et.push({ ...copie(x.avant), r: '' });
+  inds.forEach((x, k) => { et = et.concat(k ? lie(x.etapes, cleAvant(x.nom)) : x.etapes.map(copie)); });
+  { const sf = brique(safeDe(c)); if (sf && inds.length && !ancre) et = et.concat(sf.etapes.map(copie).filter(Boolean).map(e => ({ ...e, titre: sf.id === 'safe-rhea' ? sf.nom : "L'endroit safe · " + sf.nom }))); } // version 24 : l'endroit safe choisi
   if (sg) et = et.concat(sg.etapes.map(copie)); // Version 22 : le signaling, juste après l'induction
   if (rf) et = et.concat(rf.etapes.map(copie)); // Version 21 : le renforcement, entre l'induction et l'approfondissement
-  if (ap) et = et.concat(lie(ap.etapes, cleAvant(ap.nom)));
+  aps.forEach(x => { et = et.concat(lie(x.etapes, cleAvant(x.nom))); });
   vo.forEach((x, i) => { et = et.concat(i ? x.etapes.map(copie) : lie(x.etapes, cleAvant(x.nom))); });
   if (re) et = et.concat(re.etapes.map(copie));
   for (const x of vo) if (x.apres && !estSuppr(x.apres)) et.push({ ...copie(x.apres), r: '' });
-  if (safeDe(c)) et.push({ r: '', titre: "En cas d'urgence", b: [['consigne', 'À tout moment de la séance.'], ['dit', "Touche ton pouce et ton index… tu es maintenant dans " + (ind && ind.ancre ? ind.ancre : 'ton endroit safe') + ", en sécurité."]] });
+  if (safeDe(c)) et.push({ r: '', titre: "En cas d'urgence", b: [['consigne', 'À tout moment de la séance.'], ['dit', "Touche ton pouce et ton index… tu es maintenant dans " + (ancre ? ancre.ancre : 'ton endroit safe') + ", en sécurité."]] });
   et = et.filter(Boolean);
   let n = 0; for (const e of et) if (e.r) e.r = romain(++n);
-  return { id: 'compo', nom: titre || 'Séance composée', sous: [ind, sg, rf, ap, ...vo, re].filter(Boolean).map(b => b.nom).join(' · '), etapes: et, ctx };
+  return { id: 'compo', nom: titre || 'Séance composée', sous: [...inds, sg, rf, ...aps, ...vo, re].filter(Boolean).map(b => b.nom).join(' · '), etapes: et, ctx };
 }
 // Version 14 : une seule brique suffit pour lancer la séance
-const pret = c => !!(c && (['induction', 'sign', 'renfo', 'approf', 'retour'].some(k => brique(c[k])) || voyageDe(c).length));
+const pret = c => !!(c && (['sign', 'renfo', 'retour'].some(k => brique(c[k])) || listeDe(c, 'induction').length || listeDe(c, 'approf').length || voyageDe(c).length));
 VUES.atelier = p => {
   const terre = p.face === 'terrestre';
   fond(terre ? 'terre' : 'ciel'); if (terre) $('#app').className = 'terre';
-  if (!compo || compo.face !== p.face) { compo = { face: p.face, induction: '', sign: '', renfo: '', approf: '', safe: false, protocole: '', voyage: [], theme: '', retour: '', liaisons: {}, clientId: p.client || '', pour: defautSeance(p.client || '') }; garderCompo(); }
+  if (!compo || compo.face !== p.face) { compo = { face: p.face, induction: '', inductions: [], sign: '', renfo: '', approf: '', approfs: [], safe: false, protocole: '', voyage: [], theme: '', retour: '', liaisons: {}, clientId: p.client || '', pour: defautSeance(p.client || '') }; garderCompo(); }
   if (compo.pour == null) { compo.pour = compo.clientId ? defautSeance(compo.clientId) : ''; garderCompo(); }
   pourSync();
   for (const k of ['induction', 'sign', 'renfo', 'approf', 'retour']) if (compo[k] && !brique(compo[k])) compo[k] = '';
-  syncVoyage(compo);
-  const th = terre ? '' : (DOSSIERS.some(x => x[0] === compo.theme) ? compo.theme : '');
+  syncVoyage(compo); syncListes(compo);
+  const themes = terre ? [] : themesAtelier(p.face); // version 25 : les thèmes sans brique à eux sont cachés
+  const th = terre ? '' : (themes.some(x => x[0] === compo.theme) ? compo.theme : '');
   const cl = client(compo.clientId);
   const choix = (type, num, titre, vide) => {
     const fo = type === 'induction' ? (ongletInd || p.face) : p.face;
@@ -3371,15 +3522,28 @@ VUES.atelier = p => {
       (vide ? '<button class="' + (!compo[type] ? 'on' : '') + '" data-a="choisir" data-t="' + type + '" data-id=""><span class="cn">Aucun</span></button>' : '') +
       (l.length ? l.map(b => '<div class="ch" data-long="cache" data-k="b:' + b.id + '"><button class="chb ' + (compo[type] === b.id ? 'on' : '') + '" data-a="choisir" data-t="' + type + '" data-id="' + b.id + '"><span class="cn">' + esc(b.nom) + '</span><span class="cs">' + esc(b.src) + ' · ≈ ' + b.min + ' min</span></button><button class="lire" data-a="lire" data-id="' + b.id + '">Lire</button></div>').join('') : '<div class="discret">Aucune brique de ce type pour l\'instant.</div>') + '</div>';
   };
-  const ind = brique(compo.induction);
+  // Version 25 : inductions et approfondissements en liste (jusqu'à 3, dans l'ordre) ; les inductions rangées pour le client
+  const blocListe = (type, num, titre) => {
+    const l = listeDe(compo, type), fo = type === 'induction' ? (ongletInd || p.face) : p.face;
+    const cat = briquesDe(type, fo).filter(b => dansTheme(b, th));
+    let h = '<div class="etiquette">' + num + ' · ' + titre + (l.length > 1 ? 's' : '') + '</div>';
+    if (type === 'induction') h += '<div class="segments onglets">' + [['celeste', 'Céleste'], ['terrestre', 'Terrestre']].map(([k, t]) => '<button class="' + (fo === k ? 'on' : '') + '" data-a="ongletind" data-f="' + k + '">' + t + '</button>').join('') + '</div>';
+    h += l.length ? '<div class="voyage">' + l.map((id, i) => { const b = brique(id); return '<div class="vo-l"><span class="vo-n">' + (i + 1) + '</span><div class="vo-t"><div class="cn">' + esc(b.nom) + '</div><div class="cs">' + esc(b.src) + ' · ≈ ' + b.min + ' min</div></div><button class="vo-b" data-a="lmonte" data-t="' + type + '" data-i="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Monter">↑</button><button class="vo-b" data-a="ldescend" data-t="' + type + '" data-i="' + i + '"' + (i < l.length - 1 ? '' : ' disabled') + ' aria-label="Descendre">↓</button><button class="vo-b" data-a="lretire" data-t="' + type + '" data-i="' + i + '" aria-label="Retirer">✕</button></div>'; }).join('') + '</div>'
+      : '<div class="discret" style="margin-bottom:8px">' + (type === 'induction' ? 'Choisis une induction, ou jusqu\'à trois, dans l\'ordre.' : 'Facultatif : un approfondissement, ou jusqu\'à trois, dans l\'ordre.') + '</div>';
+    const it = b => '<div class="ch" data-long="cache" data-k="b:' + b.id + '"><button class="chb' + (l.includes(b.id) ? ' on' : '') + '" data-a="lajoute" data-t="' + type + '" data-id="' + b.id + '"><span class="cn">' + (l.includes(b.id) ? '✓ ' : '+ ') + esc(b.nom) + '</span><span class="cs">' + esc(b.src) + ' · ≈ ' + b.min + ' min</span></button><button class="lire" data-a="lire" data-id="' + b.id + '">Lire</button></div>';
+    if (!cat.length) return h + '<div class="discret">Aucune brique de ce type pour l\'instant.</div>';
+    if (type !== 'induction') return h + '<div class="choix">' + cat.map(it).join('') + '</div>';
+    return h + groupesInductions(cat).map(([t, g]) => '<div class="sous-et">' + esc(t) + '</div><div class="choix">' + g.map(it).join('') + '</div>').join('');
+  };
+  const anc = ancreDe(compo);
   let h = barre('Atelier') + '<div class="page"><div class="heros" style="margin-bottom:8px"><div class="surtitre">Atelier · ' + (terre ? 'Terrestre' : 'Céleste') + '</div><div class="titre" style="font-size:calc(40px * var(--taille2))">Composer une séance</div></div>';
   h += '<div class="etiquette">Pour qui</div><div class="champ"><select id="apour">' + optionsPour(compo.pour, true).replace('— Choisir —', '— Pas encore choisi —') + '</select></div>';
   if (!terre) {
-    h += '<div class="etiquette">Thème</div><div class="segments">' + [['', 'Tous'], ...DOSSIERS].map(([k, t]) => '<button class="' + (th === k ? 'on' : '') + '" data-a="theme" data-th="' + k + '">' + t + '</button>').join('') + '</div>';
+    h += '<div class="etiquette">Thème</div><div class="segments">' + [['', 'Tous'], ...themes].map(([k, t]) => '<button class="' + (th === k ? 'on' : '') + '" data-a="theme" data-th="' + k + '">' + t + '</button>').join('') + '</div>';
   }
   if (compo.depuis) { const x = tousParcours().find(z => z.id === compo.depuis); if (x) h += '<div class="discret" style="margin:10px 0 0">Recomposé à partir de « ' + esc(x.nom) + ' ».</div>'; }
-  h += choix('induction', 1, 'Induction');
-  h += '<div class="etiquette">Endroit safe</div><button class="interrupteur' + (safeDe(compo) ? ' on' : '') + '" data-a="safe"><span class="pt"></span><span>' + (safeDe(compo) ? 'Oui' : 'Non') + '</span><small>' + (ind && ind.ancre ? 'Relié à ' + ind.ancreNom + ' de l\'induction' : 'Après l\'induction, avec l\'ancrage pouce-index') + '</small></button>' + listeSafe(p.face);
+  h += blocListe('induction', 1, 'Induction');
+  h += '<div class="etiquette">Endroit safe</div><button class="interrupteur' + (safeDe(compo) ? ' on' : '') + '" data-a="safe"><span class="pt"></span><span>' + (safeDe(compo) ? 'Oui' : 'Non') + '</span><small>' + (anc ? 'Relié à ' + anc.ancreNom + ' de l\'induction' : 'Après l\'induction, avec l\'ancrage pouce-index') + '</small></button>' + listeSafe(p.face);
   // Version 21 : le renforcement, facultatif, entre l'induction et l'approfondissement
   // Version 22 : le signaling, facultatif, juste après l'induction
   const avecSign = briquesDe('sign', p.face).some(b => dansTheme(b, th)) || !!compo.sign;
@@ -3387,7 +3551,7 @@ VUES.atelier = p => {
   const avecRenfo = briquesDe('renfo', p.face).some(b => dansTheme(b, th)) || !!compo.renfo;
   if (avecRenfo) h += choix('renfo', 2 + (avecSign ? 1 : 0), 'Renforcement', true);
   const nn = (avecSign ? 1 : 0) + (avecRenfo ? 1 : 0);
-  h += choix('approf', 2 + nn, 'Approfondissement', true);
+  h += blocListe('approf', 2 + nn, 'Approfondissement');
   { // 3 · Le voyage (Céleste) ou Le protocole (Terrestre) : une ou plusieurs briques, dans l'ordre
     const vo = voyageDe(compo);
     h += '<div class="etiquette">' + (3 + nn) + ' · ' + (terre ? 'Le protocole' : 'Le voyage') + '</div>';
@@ -3447,7 +3611,7 @@ function formBrique(x) {
 const tousParcours = () => [...PARCOURS, ...(D.parcours || []).map(x => ({ ...x, perso: true }))];
 const nomTheme = th => (DOSSIERS.find(x => x[0] === th) || ['', 'Tous les thèmes'])[1];
 // Version 24 : « Garder comme parcours » (rangé dans les techniques sous son thème) ; un de tes parcours recomposé peut être remplacé
-const parcoursDeCompo = (c, th) => ({ face: c.face, th, induction: c.induction || '', sign: c.sign || '', renfo: c.renfo || '', approf: c.approf || '', voyage: voyageDe(c).slice(), retour: c.retour || '', safe: c.safe || '' });
+const parcoursDeCompo = (c, th) => ({ face: c.face, th, inductions: listeDe(c, 'induction'), approfs: listeDe(c, 'approf'), induction: c.induction || '', sign: c.sign || '', renfo: c.renfo || '', approf: c.approf || '', voyage: voyageDe(c).slice(), retour: c.retour || '', safe: c.safe || '' });
 const lieuParcours = x => x.face === 'terrestre' ? 'côté Terrestre, dans « Mes parcours »' : x.th ? 'dans le dossier « ' + nomTheme(x.th) + ' »' : 'sur la page Céleste';
 function formParcours(x) {
   const garde = () => { const y = scrollY; rendre(); window.scrollTo(0, y); };
@@ -3503,7 +3667,7 @@ const lienFiche = n => n.lien !== undefined ? n.lien : (LIENS_FICHES[n.id] || ''
 const etapesBrique = b => [b.avant, ...b.etapes, b.apres].filter(Boolean);
 const texteBrique = b => etapesBrique(b).filter(e => !estSuppr(e)).map(e => blocsEnTexte(blocs(e))).join('\n\n');
 const extrait = t => String(t || '').replace(/^\s*(# |\? |• |> )/gm, '').replace(/\[(si|sans) [^\]]*\] ?/g, '');
-const toutesBriques = () => [...BRIQUES.map(b => brique(b.id)), ...(D.briques || []).map(u => brique(u.id))].filter(b => b && !D.caches['b:' + b.id]);
+const toutesBriques = () => [...BRIQUES.map(b => brique(b.id)), ...(D.briques || []).map(u => brique(u.id))].filter(b => b && !D.caches['b:' + b.id] && !RETIREES.has(b.id));
 function elementsBiblio() {
   const out = [], bs = toutesBriques(), parId = {}, liees = new Set();
   for (const b of bs) parId[b.id] = b;
@@ -3518,7 +3682,8 @@ function elementsBiblio() {
   for (const j of (D.jeux || [])) out.push({ k: 'j', id: 'u:' + j.id, titre: j.nom, rub: ['Jeux'], apercu: j.texte, cherche: j.nom + ' ' + (j.sous || '') + ' ' + j.texte, long: 'data-long="jeu" data-j="' + j.id + '"' });
   out.push({ k: 'q', id: 'va', titre: 'Questions · vies antérieures', rub: ['Techniques'], apercu: questionsVA().map(p => p.titre + ' : ' + p.q.join(' ')).join('\n'), cherche: 'questions vies antérieures ' + questionsVA().map(p => p.titre + ' ' + p.q.join(' ')).join(' '), long: '' });
   const rang = e => { const r = (e.rub || []).map(x => RUBRIQUES.indexOf(x)).filter(x => x >= 0); return r.length ? Math.min(...r) : RUBRIQUES.length; };
-  return out.map((e, i) => ({ e, i, r: rang(e) })).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.e);
+  const rangInd = e => { const b = e.k === 'b' ? brique(e.id) : null; if (!b || b.type !== 'induction') return 900; const k = ORDRE_INDUCTIONS.indexOf(b.id); return k >= 0 ? k : 500; }; // version 25 : de la plus mentale à la plus légère
+  return out.map((e, i) => ({ e, i, r: rang(e), g: rangInd(e) })).sort((a, b) => a.r - b.r || a.g - b.g || a.i - b.i).map(x => x.e);
 }
 VUES.diverses = () => {
   fond('ciel');
@@ -3529,7 +3694,7 @@ VUES.diverses = () => {
   return barre('Bibliothèque') + '<div class="page"><div class="heros" style="margin-bottom:14px"><div class="surtitre">Entre Ciel et Terre</div><div class="titre" style="font-size:calc(40px * var(--taille2))">Bibliothèque</div></div>' +
     '<div class="champ"><input id="rechdiv" placeholder="Rechercher dans la bibliothèque…" value="' + esc(rechDiv) + '"></div>' +
     '<div class="filtres"><button class="' + (!filtreDiv ? 'on' : '') + '" data-a="filtreetiq" data-e="">Tout</button>' + [...RUBRIQUES, ...autres].map(e => '<button class="' + (filtreDiv === e ? 'on' : '') + '" data-a="filtreetiq" data-e="' + esc(e) + '">' + esc(e) + '</button>').join('') + '</div>' +
-    (l.length ? '<div class="mosaique">' + l.map(n => '<button class="notec" data-a="biblio" data-k="' + n.k + '" data-id="' + esc(n.id) + '"' + (n.f ? ' data-f="' + n.f + '"' : '') + ' ' + n.long + '><div class="nt">' + esc(n.titre) + '</div>' + (n.rub.length ? '<div class="np">' + puces(n.rub) + '</div>' : '') + (n.f ? '<div class="deux">Texte de séance · Notes</div>' : '') + '<div class="nx">' + esc(extrait(n.apercu)) + '</div></button>').join('') + '</div>' : '<div class="vide">' + (tous.length ? 'Rien ne correspond' : 'La bibliothèque est vide') + '</div>') +
+    (l.length ? mosaiqueBiblio(l, r, n => '<button class="notec" data-a="biblio" data-k="' + n.k + '" data-id="' + esc(n.id) + '"' + (n.f ? ' data-f="' + n.f + '"' : '') + ' ' + n.long + '><div class="nt">' + esc(n.titre) + '</div>' + (n.rub.length ? '<div class="np">' + puces(n.rub) + '</div>' : '') + (n.f ? '<div class="deux">Texte de séance · Notes</div>' : '') + '<div class="nx">' + esc(extrait(n.apercu)) + '</div></button>') : '<div class="vide">' + (tous.length ? 'Rien ne correspond' : 'La bibliothèque est vide') + '</div>') +
     '</div><button class="btn plein flottant" data-a="nouvellediverse">+ Note</button>';
 };
 VUES.voirbrique = p => {
@@ -3855,7 +4020,7 @@ function cartesSeances(c, rdvs, notes) {
   const hi = c.historique || [], en = c.enregistrements || [], sp = c.seances || [];
   const ids = new Set(rdvs.map(r => r.id));
   const prochain = rdvs.filter(r => r.date >= auj()).sort((a, b) => (a.date + (a.heure || '')).localeCompare(b.date + (b.heure || '')))[0];
-  const ligneSp = x => '<button class="ligne prep" data-a="seanceprep" data-long="sp" data-id="' + x.id + '"><span class="li-t">✦ Séance préparée · ' + esc(x.titre) + '</span><span class="li-p">≈ ' + dureeCompo(x.compo) + ' min · ' + esc([x.compo.induction, x.compo.approf, ...voyageDe(x.compo)].map(brique).filter(Boolean).map(b => b.nom).join(' · ')) + '</span></button>';
+  const ligneSp = x => '<button class="ligne prep" data-a="seanceprep" data-long="sp" data-id="' + x.id + '"><span class="li-t">✦ Séance préparée · ' + esc(x.titre) + '</span><span class="li-p">≈ ' + dureeCompo(x.compo) + ' min · ' + esc([...listeDe(x.compo, 'induction'), ...listeDe(x.compo, 'approf'), ...voyageDe(x.compo)].map(brique).filter(Boolean).map(b => b.nom).join(' · ')) + '</span></button>';
   const ligneHi = x => '<button class="ligne" data-a="histo" data-long="histo" data-id="' + x.id + '"><span class="li-t">' + esc(x.titre) + '</span><span class="li-p">' + resumeNotes(x) + (x.annotation ? ' · ' + esc(x.annotation.length > 90 ? x.annotation.slice(0, 90) + '…' : x.annotation) : '') + '</span></button>';
   const ligneEn = x => '<button class="ligne" data-a="enreg" data-long="enr" data-id="' + x.id + '"><span class="li-t"><b class="pt-rouge">●</b> Enregistrement</span><span class="li-p">' + fmtDuree(x.duree || 0) + ' · ' + (Math.round((x.taille || 0) / 1e5) / 10) + ' Mo</span></button>';
   const ligneNo = n => '<button class="ligne" data-a="voirnote" data-id="' + n.id + '"><span class="li-t">Note d\'honoraires ' + esc(n.numero) + '</span><span class="li-p">' + euros(n.total) + '</span></button>';
@@ -3883,7 +4048,7 @@ function cartesSeances(c, rdvs, notes) {
 const etoilesTxt = n => n ? '<span class="et-on">' + '★'.repeat(n) + '</span><span class="et-off">' + '★'.repeat(3 - n) + '</span>' : '<span class="et-off">–</span>';
 const NOMS_PARTS = { induction: 'Induction', sign: 'Signaling', renfo: 'Renforcement', approf: 'Approfondissement', protocole: 'Le voyage', retour: 'Retour' };
 const nomEtape = (c, k) => k === 'protocole' && c && c.face === 'terrestre' ? 'Le protocole' : NOMS_PARTS[k];
-const nomPart = (c, k) => k === 'protocole' ? (nomVoyage(c) || nomEtape(c, k)) : (brique(c[k]) || { nom: NOMS_PARTS[k] }).nom;
+const nomPart = (c, k) => k === 'protocole' ? (nomVoyage(c) || nomEtape(c, k)) : LISTES[k] && listeDe(c, k).length ? listeDe(c, k).map(id => brique(id).nom).join(' → ') : (brique(c[k]) || { nom: NOMS_PARTS[k] }).nom;
 const aPart = (c, k) => !!c && (k === 'protocole' ? voyageDe(c).length > 0 : !!(c[k] && brique(c[k])));
 function resumeNotes(x) {
   if (x.type === 'libre') return '';
@@ -4067,7 +4232,7 @@ VUES.reglages = () => {
     '<button class="btn large" data-a="modifconf" style="margin-bottom:10px">+ Ajouter une confusion</button>' +
     '<div class="etiquette">Mes coordonnées (notes d\'honoraires)</div>' + ch('nom', 'Nom') + ch('statut', 'Statut') + ch('activite', 'Activité') + ch('adresse', 'Adresse') + '<div class="deux">' + ch('siret', 'SIRET') + ch('tel', 'Téléphone') + '</div>' + ch('mail', 'Mail') + ch('tva', 'Mention TVA') +
     '<button class="btn plein large" data-a="sauveremetteur">Enregistrer mes coordonnées</button>' +
-    '<div class="discret" style="text-align:center;margin-top:30px">Entre Ciel et Terre · version 24</div></div>';
+    '<div class="discret" style="text-align:center;margin-top:30px">Entre Ciel et Terre · version 25</div></div>';
 };
 
 /* ---------- Fenêtres (formulaires) ---------- */
@@ -4196,7 +4361,7 @@ function formNoterApres(r, apres) {
   let choix = null; // { type, titre, techId, c0, sid }
   const lire = v => {
     if (v.startsWith('s:')) { const x = sp.find(y => y.id === v.slice(2)); return x && { type: 'compo', titre: x.titre, c0: x.compo, sid: x.id }; }
-    if (v.startsWith('p:')) { const x = tousParcours().find(y => y.id === v.slice(2)); return x && { type: 'compo', titre: x.nom, c0: { face: x.face || 'celeste', induction: x.induction || '', sign: x.sign || '', renfo: x.renfo || '', approf: x.approf || '', voyage: (x.voyage || []).slice(), retour: x.retour || '', safe: !!x.safe } }; }
+    if (v.startsWith('p:')) { const x = tousParcours().find(y => y.id === v.slice(2)); return x && { type: 'compo', titre: x.nom, c0: { face: x.face || 'celeste', inductions: listeDe(x, 'induction'), approfs: listeDe(x, 'approf'), induction: x.induction || '', sign: x.sign || '', renfo: x.renfo || '', approf: x.approf || '', voyage: (x.voyage || []).slice(), retour: x.retour || '', safe: !!x.safe } }; }
     if (v.startsWith('t:')) { const id = v.slice(2); return TECHNIQUES[id] && { type: 'technique', titre: TECHNIQUES[id].nom, techId: id }; }
     if (v === 'autre') return { type: 'libre' };
     if (v === 'atelier' && compo) return { type: 'compo', titre: 'Séance composée', c0: JSON.parse(JSON.stringify(compo)) };
@@ -4260,7 +4425,7 @@ function carteVie(c, v) {
 function sectionVies(c) {
   const l = viesDe(c);
   return '<div class="etiquette">Ses vies</div>' + (l.length ? l.map(v => carteVie(c, v)).join('') : '<div class="discret" style="margin-bottom:12px">Aucune vie notée pour l\'instant.</div>') +
-    '<div class="rangee" style="margin:4px 0 14px"><button class="btn" data-a="ajoutvie" data-id="' + c.id + '">+ Ajouter une vie</button>' + (l.length ? '<button class="btn" data-a="pdfvies" data-id="' + c.id + '">Envoyer au client (PDF)</button>' : '') + '</div>';
+    (l.length ? '<button class="btn large" data-a="filvies" data-id="' + c.id + '" style="margin:2px 0 6px">Le fil de ses vies</button>' : '') + '<div class="rangee" style="margin:4px 0 14px"><button class="btn" data-a="ajoutvie" data-id="' + c.id + '">+ Ajouter une vie</button>' + (l.length ? '<button class="btn" data-a="pdfvies" data-id="' + c.id + '">Envoyer au client (PDF)</button>' : '') + '</div>';
 }
 function formVie(c, v, rdvId, apres) {
   const x = v || {};
@@ -4772,6 +4937,7 @@ document.addEventListener('click', ev => {
       const x = tousParcours().find(z => z.id === d.id); if (!x) return;
       const go = () => {
         for (const k of ['induction', 'sign', 'renfo', 'approf', 'retour']) compo[k] = (x[k] && brique(x[k])) ? x[k] : '';
+        compo.inductions = listeDe(x, 'induction'); compo.approfs = listeDe(x, 'approf'); syncListes(compo);
         if (x.safe != null) compo.safe = !!x.safe;
         compo.voyage = (x.voyage || []).filter(id => brique(id)); syncVoyage(compo); garderCompo();
         const y = scrollY; rendre(); window.scrollTo(0, y); toast('Séance prête : tu peux encore changer une brique');
@@ -5316,11 +5482,11 @@ VUES.apercu = () => {
   if (!pret(compo)) return VUES.atelier({ face: compo ? compo.face : 'celeste' });
   const terre = compo.face === 'terrestre';
   fond(terre ? 'terre' : 'ciel'); if (terre) $('#app').className = 'terre';
-  const t = construire(compo), ind = brique(compo.induction);
+  const t = construire(compo), anc = ancreDe(compo);
   const plan = [['induction', 'Induction'], ['sign', 'Signaling'], ['renfo', 'Renforcement'], ['approf', 'Approfondissement'], ['protocole', 'Protocole'], ['retour', 'Retour']].map(([k, l]) => {
     if (k === 'protocole') return voyageDe(compo).map(id => { const b = brique(id); return '<div class="planl"><span>' + esc((TYPES.find(t => t[0] === b.type) || ['', l])[1]) + '</span><b>' + esc(b.nom) + '</b><em>≈ ' + b.min + ' min</em></div>'; }).join('');
-    const b = brique(compo[k]); if (!b) return '';
-    return '<div class="planl"><span>' + l + '</span><b>' + esc(b.nom) + '</b><em>≈ ' + b.min + ' min</em></div>' + (k === 'induction' && compo.safe && !ind.ancre ? '<div class="planl"><span>Endroit safe</span><b>Avec l\'ancrage pouce-index</b><em>≈ 4 min</em></div>' : '');
+    const bs = LISTES[k] ? listeDe(compo, k).map(brique) : [brique(compo[k])].filter(Boolean); if (!bs.length) return '';
+    return bs.map(b => '<div class="planl"><span>' + l + '</span><b>' + esc(b.nom) + '</b><em>≈ ' + b.min + ' min</em></div>').join('') + (k === 'induction' && compo.safe && !anc ? '<div class="planl"><span>Endroit safe</span><b>Avec l\'ancrage pouce-index</b><em>≈ 4 min</em></div>' : '');
   }).join('');
   let h = barre('Aperçu de la séance', lecteurHTML() + '<button class="pastille" data-a="taille" data-d="-1">A−</button><button class="pastille" data-a="taille" data-d="1">A+</button>');
   h += '<div class="page technique"><div class="heros" style="margin-bottom:10px"><div class="surtitre">Aperçu</div><div class="titre" style="font-size:calc(38px * var(--taille2))">' + esc(t.nom) + '</div></div>';
@@ -6017,6 +6183,349 @@ Rencontrer dans un miroir son inconscient et des moi plus jeunes ou plus âgés,
 • En reparler avec lui après la séance.`
 };
 
+// Version 25 : les fiches des briques ajoutées en versions 21 à 24 et des deux nouveaux retours (premier jet, à corriger dans l'appli)
+Object.assign(FICHES, {
+  'vogt': `# But
+Induire la transe par des allers-retours : descendre, remonter un instant pour une question, redescendre plus loin avec ses mots.
+
+# À préparer
+• De quoi noter ses mots exacts.
+
+# Les étapes
+1. Annoncer les allers-retours.
+2. Première descente : yeux fermés, détente de la tête aux pieds, corps lourd. Une trentaine de secondes de silence.
+3. Première remontée : ouvrir les yeux un instant, trois questions courtes sur ce qu'il a remarqué.
+4. Deuxième descente avec ses mots exacts, plus profond.
+5. Deuxième remontée : une seule question, ce qui est différent.
+6. Troisième descente avec ses mots des deux fois, plus vite.
+7. Troisième remontée : pas de question, ou « ça va ? ».
+8. Dernière descente : tout au fond, et rester là.
+
+# Vigilance
+• Noter ses mots exacts, ne rien interpréter.
+• Questions courtes, voix lente, pour qu'il ne se réveille pas trop.
+• « Rien de spécial » : « Et si tu devais dire une petite chose ? »
+• Yeux qui s'ouvrent plus lentement, voix qui ralentit : bon signe, le ratifier.
+• Faire 3 à 5 allers-retours selon ce que tu observes.`,
+
+  'autogene': `# But
+Induire la transe par les formules du training autogène : calme, lourdeur, chaleur, cœur, respiration, ventre, front.
+
+# À préparer
+• Client allongé, bras le long du corps.
+• Gaucher : commencer par le bras gauche.
+• Souci cardiaque : passer l'étape du cœur.
+
+# Les étapes
+1. Le calme.
+2. La lourdeur : bras droit, bras gauche, jambes, tout le corps.
+3. La chaleur : bras, jambes, tout le corps.
+4. Le cœur : calme et régulier.
+5. La respiration : « ça respire en toi ».
+6. Le ventre : chaud.
+7. Le front : frais.
+8. Tout ensemble, puis descendre encore.
+
+# Vigilance
+• Formules courtes, répétées trois fois, voix lente.
+• 10 à 15 secondes de silence après chaque série.
+• Front « frais », jamais « froid ».
+• Pas de reprise à la fin, la séance continue : préférer un retour qui rend au corps ses sensations (le retour en douceur).`,
+
+  'ecriture': `# But
+Induire la transe par le souvenir de l'apprentissage de l'écriture : l'inconscient sait faire, tout seul.
+
+# À préparer
+• Idéale pour une personne qui a un peu peur de l'hypnose, ou qui aime tout contrôler.
+• Les yeux peuvent rester ouverts au début.
+
+# Les étapes
+1. L'installation : écouter la voix, yeux ouverts ou fermés.
+2. Le souvenir de l'école : les lettres une par une, le point sur le i, les bosses du m et du n.
+3. Ce que l'inconscient a appris : la main écrit toute seule.
+4. Laisser faire : l'inconscient sait aussi entrer en hypnose, les paupières se ferment à leur rythme.
+5. Descendre : lettre après lettre, mot après mot.
+
+# Vigilance
+• Commencer d'une voix de conversation, puis ralentir peu à peu.
+• Observer : respiration, déglutition, visage détendu.
+• Yeux encore ouverts au bout de quelques minutes : « Et tu peux fermer les yeux maintenant… c'est ça. »`,
+
+  'triplebind': `# But
+Entrer en transe par une conversation où toutes les réponses mènent à la transe.
+
+# Les étapes
+1. La question de départ : est-ce le bon moment pour glisser en transe profonde ? Attendre son oui, fermer les yeux.
+2. La sensation : ce qu'il ressent, là, maintenant. Reprendre sa réponse, ratifier.
+3. L'endroit : où c'est, dans son corps.
+4. Le triple choix : ça bouge, ça s'intensifie, ou il le perçoit de plus en plus.
+5. La bascule : « … combien il est facile, maintenant, d'entrer profondément en transe… Fais-le maintenant ! »
+
+# Vigilance
+• Pas de texte à lire mot à mot : suivre ses réponses, reprendre ses mots exacts.
+• « Rien » : « … et tu peux remarquer comme ce calme s'installe. »
+• Accorder avec son mot (« où est-il » pour le calme, le froid).
+• Ensuite : enchaîner sur un approfondissement.`,
+
+  'escalier20': `# But
+Approfondir par une grande descente de vingt marches, jusqu'à un état profond et paisible.
+
+# À préparer
+• Client allongé, yeux fermés.
+
+# Les étapes
+1. L'escalier : vingt marches, la rampe sous la main, compter à partir de vingt.
+2. De 20 à 15 : le corps se relâche, la respiration ralentit. Pause.
+3. De 14 à 10 : bras et jambes lourds, les bruits s'éloignent ; à dix, deux fois plus profond. Pause.
+4. De 9 à 5 : l'esprit s'apaise. Pause plus longue.
+5. De 4 à 1 : tout en bas, état profond, paisible.
+6. En bas : s'installer encore plus profond à chaque respiration.
+
+# Vigilance
+• Respecter les pauses, plus longue avant les derniers chiffres.
+• Enchaîner sur la brique suivante.`,
+
+  'echelle': `# But
+Approfondir en faisant descendre un chiffre de 10 à 0, dit à voix haute.
+
+# Les étapes
+1. Expliquer l'échelle : 10, l'état de tous les jours ; 0, le calme le plus profond.
+2. Demander le premier chiffre qui vient.
+3. Laisser le chiffre descendre tout seul, à chaque respiration, puis le redemander.
+4. Encore plus bas, à chaque expiration. Répéter deux ou trois fois.
+5. Ratifier : il sait où est ce calme, il peut y revenir.
+
+# Vigilance
+• Après l'induction, ou au milieu d'un approfondissement.
+• Pas de bon ou de mauvais chiffre : accueillir sans commentaire.
+• Chiffre qui remonte : l'accueillir, refaire un court approfondissement.
+• Noter le dernier chiffre : le redemander à tout moment, par exemple juste avant le tunnel.`,
+
+  'distorsion': `# But
+Approfondir par un silence vécu comme une longue heure de repos.
+
+# À préparer
+• Une montre à portée de vue.
+
+# Les étapes
+1. L'annonce : le silence va s'étirer, chaque minute comme une heure de repos.
+2. Le temps qui s'étire : un long après-midi d'été, tout le temps du monde.
+3. Le silence : 1 à 3 minutes, montre en main.
+4. La reprise : ce repos l'emmène encore plus profond.
+
+# Vigilance
+• À faire après l'induction.
+• Observer la respiration et le visage pendant le silence.
+• Après la séance : lui demander combien de temps le silence a duré, à son avis.`,
+
+  'foret': `# But
+Approfondir par un envol au-dessus d'une forêt, jusqu'à une source dans une clairière protégée.
+
+# Les étapes
+1. Le départ : le corps reste lourd, une partie légère s'élève au-dessus de la forêt.
+2. Les grands arbres : flotter entre des troncs très anciens, le temps ralentit.
+3. La descente : comme une feuille, vers le chant d'une source. Pause.
+4. La clairière : la source, l'eau claire, un lieu protégé.
+5. L'eau qui vient de loin : se laisser porter, libre, disponible pour la suite.
+
+# Vigilance
+• Le corps reste lourd et immobile : c'est une partie légère qui voyage.`,
+
+  'escale': `# But
+Approfondir par un voyage autour de la Terre, avec trois escales.
+
+# Les étapes
+1. Le départ : s'élever au-dessus des toits, des nuages, de plus en plus haut.
+2. Autour de la Terre : la voir tout entière, tourner lentement autour d'elle. Pause.
+3. Les glaciers du Nord (Islande). Pause.
+4. Le premier envol : remonter, tourner autour de la Terre, plus profond.
+5. La forêt amazonienne (Brésil). Pause.
+6. Le dernier envol : le soleil se lève sur le bord de la Terre.
+7. Les montagnes de l'Himalaya : se poser au pied d'une montagne immense. Pause.
+8. Au pied de la montagne : tout est prêt pour la suite.
+
+# Vigilance
+• Chaque envol emmène plus profond.
+• Enchaîner sur le tunnel du temps.`,
+
+  'sommets': `# But
+Approfondir par un voyage de la forêt aux profondeurs de l'océan, puis jusqu'aux sommets.
+
+# À préparer
+• À proposer si la personne est à l'aise avec l'eau.
+
+# Les étapes
+1. Le départ : le corps reste lourd, une partie légère s'élève.
+2. La forêt au petit matin. Pause.
+3. La cascade et la rivière, jusqu'à la mer.
+4. L'océan : respirer au rythme des vagues, glisser sous l'eau. Pause.
+5. Les profondeurs : flotter, descendre, le silence grandit. Pause.
+6. La remontée vers la lumière, au-dessus des nuages.
+7. Les montagnes : monter le long des pentes. Pause.
+8. Le sommet : au-dessus d'une mer de nuages, tout est prêt pour la suite.
+
+# Vigilance
+• Aux pauses, de vrais silences de 20 à 30 secondes.
+• Enchaîner sur le tunnel du temps.`,
+
+  'transfert': `# But
+Retrouver une ressource, l'ancrer, puis l'emmener dans la situation à venir.
+
+# À préparer
+• Ressource choisie pendant l'anamnèse, avec son mot à lui.
+• Client allongé, en transe légère à moyenne.
+
+# Les étapes
+1. Retrouver un moment où la ressource était là ; signe du doigt.
+2. Amplifier par les sens : voir, entendre, sentir où elle se trouve dans le corps.
+3. Ancrer au plus fort : toucher l'épaule 2 ou 3 fois, laisser la main posée.
+4. Emmener la ressource dans la situation à venir ; lui demander comment ça se passe.
+5. Remercier l'inconscient, retirer doucement la main.
+
+# Vigilance
+• Calibrer : respiration, visage, posture ; ancrer seulement au plus fort.
+• Garder la main posée jusqu'à la fin du protocole.
+• Enchaîner sur le retour.`,
+
+  'desactivation': `# But
+Défaire un schéma négatif en faisant rencontrer l'ancre du problème et celle des ressources.
+
+# À préparer
+• Ressource et situation choisies pendant l'anamnèse, avec ses mots.
+• Épaule droite : ressource. Épaule gauche : problème.
+• En option : ancrer le problème pendant l'anamnèse, sur le poignet gauche, et sauter « Le problème ».
+
+# Les étapes
+1. Les ressources : deux ou trois moments forts, amplifiés par les sens, ancrés sur l'épaule droite.
+2. Le problème : juste assez pour le reconnaître, main quelques secondes sur l'épaule gauche.
+3. La coupure : la température de la pièce, le poids du corps, la respiration.
+4. La rencontre : main sur l'épaule droite, puis sur l'épaule gauche, maintenir les deux.
+5. Relâcher : d'abord la main côté problème, puis l'autre.
+6. Vérifier : repenser à la situation, ce qui a changé.
+
+# Vigilance
+• Ressources puissantes, pas forcément liées au problème.
+• Activer la ressource juste avant de toucher le côté problème.
+• Problème encore fort : refaire « La rencontre » et « Relâcher ».
+• Enchaîner sur le retour.`,
+
+  'nouveaucomp': `# But
+Remplacer un ancien comportement par un nouveau, en entrant dans un double qui a déjà changé.
+
+# À préparer
+• Signaling avec un doigt.
+• Ancien et nouveau comportement, avec ses mots.
+
+# Les étapes
+1. Se regarder de l'extérieur, avec l'ancien comportement.
+2. Garder seulement le positif.
+3. Le double qui vit déjà avec le nouveau : ce qu'il remarque.
+4. Peaufiner le double jusqu'à vraiment vouloir devenir lui.
+5. Entre l'ancien et le nouveau : remercier l'ancien, le laisser partir ; faire attendre avant d'entrer dans le nouveau.
+6. À l'intérieur du nouveau : sentir, amplifier.
+7. Relier l'ancien déclencheur au nouveau comportement.
+8. Futurisation : quelques jours, quelques semaines plus tard.
+
+# Vigilance
+• Attendre le signe du doigt avant chaque étape.
+• Faire durer l'attente avant d'entrer dans le nouveau.
+• Enchaîner sur le retour.`,
+
+  'recadrage': `# But
+Garder l'intention positive d'un comportement et lui trouver de nouvelles façons de faire.
+
+# À préparer
+• Signaling en place (un doigt pour « oui »), avec « Mise en place du signaling ».
+• Comportement à dépasser et objectif, avec ses mots.
+
+# Les étapes
+1. L'accord de l'inconscient.
+2. La partie responsable du comportement se manifeste, et accepte d'explorer d'autres façons.
+3. Séparer le comportement de son intention positive.
+4. La partie créative invente beaucoup de nouvelles façons.
+5. Choisir : la partie responsable en garde trois, les essaie, garde la plus juste.
+6. Vérifier : accord conscient, accord de l'inconscient, objections.
+7. Futurisation.
+
+# Vigilance
+• Attendre le signe à chaque étape.
+• Aux objections, le doigt veut dire « oui, une objection » : remercier la partie, demander ce dont elle a besoin, revenir à la partie créative.
+• Enchaîner sur le retour.`,
+
+  'pontaffect': `# But
+Remonter un ressenti d'aujourd'hui jusqu'à la première fois où il est apparu, dans cette vie ou dans une autre, et le laisser là-bas.
+
+# À préparer
+• Choisir avec la personne le ressenti à comprendre, noter ses mots exacts.
+• Un moment récent où c'est arrivé.
+• La prévenir : le ressenti sert de chemin un court moment, puis on prend du recul.
+• Endroit safe conseillé, avec l'ancrage pouce-index.
+
+# Les étapes
+1. Aujourd'hui : retrouver le moment récent.
+2. Le ressenti : où dans le corps, de 0 à 10.
+3. Le pont : suivre le ressenti en arrière, compter de cinq à un.
+4. L'arrivée : regarder ses pieds, ce qui se passe.
+5. Comprendre : ce qu'il ressent, ce qu'il se dit, ce qu'il décide ; le lien avec aujourd'hui.
+6. Laisser là-bas : ce dont cette personne aurait eu besoin, le lui donner, laisser le ressenti là où il est né.
+7. Retour à aujourd'hui : ce qui a changé, de 0 à 10, la prochaine fois.
+
+# Vigilance
+• Enfance : explorer, puis chercher un moment plus ancien et relancer le pont.
+• Émotion très forte : faire monter au-dessus de la scène.
+• Laisser la personne faire le lien elle-même.
+• Enchaîner sur le retour choisi dans l'atelier.`,
+
+  'retour-douceur': `# But
+Ramener la personne en douceur : ce qui est bon reste, toutes les parties reviennent, le corps retrouve ses sensations, puis un compte de 1 à 5.
+
+# Les étapes
+1. Annoncer le retour, à son rythme.
+2. Ce qui est bon pour elle reste et continue son chemin.
+3. Toutes les parties de soi reviennent, dans le corps, dans la vie d'aujourd'hui.
+4. Le corps retrouve ses sensations habituelles, avant le compte.
+5. Compter de un à cinq : respiration, appuis et petits mouvements, sons de la pièce, s'étirer, ouvrir les yeux.
+
+# Vigilance
+• Utile surtout après une induction de lourdeur (training autogène) ou une transe très profonde (Esdaile).
+• Une fois les yeux ouverts : un moment de calme, sans remarque en passant ; se redresser doucement.
+• Tête lourde ou mal de tête : courte réinduction, puis nouveau compte bien plus lent, avec des suggestions de mieux-être.`,
+
+  'retour-sens': `# But
+Ramener la personne à son rythme, par les sens, sans compte, jusqu'à trois grandes respirations.
+
+# Les étapes
+1. Annoncer le retour, à son rythme.
+2. Ce qui a trouvé sa place reste et continue d'agir.
+3. Toutes les parties de soi se retrouvent, ici, dans ce moment.
+4. Le corps reprend ses sensations de tous les jours.
+5. Les sons, ce qui porte le corps, l'air sur le visage, la lumière derrière les paupières.
+6. Respiration plus ample, petits mouvements.
+7. Trois grandes respirations ; à la troisième, ouvrir les yeux.
+
+# Vigilance
+• Une fois les yeux ouverts : un moment de calme, sans remarque en passant ; se redresser doucement.
+• Tête lourde ou mal de tête : courte réinduction, puis retour bien plus lent, avec des suggestions de mieux-être.`,
+
+  'esdaile': `# But
+Explorer l'hypnose profonde par trois niveaux, A, B et C, pour des séances spécifiques.
+
+# À préparer
+• Transe déjà profonde avant de commencer.
+
+# Les étapes
+1. Le poing : serrer très fort, puis relâcher ; l'esprit sait faire pareil. Annoncer les trois niveaux.
+2. Niveau A : descendre par un escalator, il dit « A ». Compter de 10 à 1.
+3. Niveau B : les bruits s'éloignent, il dit « B », difficilement.
+4. Niveau C : il ne peut plus parler.
+5. Au niveau C : le laisser dans ce calme, au moins une minute de silence.
+
+# Vigilance
+• Laisser le temps à chaque niveau.
+• Au niveau C, il ne parle plus : pas pour une séance où il doit répondre.
+• Pas de retour ici : c'est le compte final de la séance qui ramène. Préférer un retour lent, qui rend au corps ses sensations (le retour en douceur).`
+});
+
 const FICHE_TYPES = ['induction', 'approf', 'protocole'];
 const texteFiche = id => (D.fiches && D.fiches[id] != null) ? D.fiches[id] : (FICHES[id] || '');
 function ficheHTML(t) {
@@ -6040,7 +6549,7 @@ function briquesFiche(pid) {
   if (pid === 'compo') c0 = compo;
   else if (pid && pid.startsWith('seance:')) { const [, cid, sid] = pid.split(':'), cl = client(cid), x = cl && (cl.seances || []).find(y => y.id === sid); c0 = x && x.compo; }
   let ids;
-  if (c0) ids = [c0.induction, c0.sign, c0.renfo, c0.approf, ...voyageDe(c0), c0.retour];
+  if (c0) ids = [...listeDe(c0, 'induction'), c0.sign, c0.renfo, ...listeDe(c0, 'approf'), ...voyageDe(c0), c0.retour];
   else {
     const pref = pid === 'tunnel' ? 'tunnel-vie' : pid;
     ids = BRIQUES.filter(b => b.id === pref || b.id.startsWith(pid + '-')).map(b => b.id);
@@ -6563,9 +7072,9 @@ function formEndroitSafe() {
 // ----- Parcours : dans les techniques (Céleste : sous leur thème ; Terrestre : « Mes parcours ») -----
 const parcoursCeleste = th => [...PARCOURS.map(x => ({ ...x, face: 'celeste', th: 'anterieures' })), ...(D.parcours || []).filter(x => x.face !== 'terrestre').map(x => ({ ...x, perso: true }))].filter(x => (x.th || '') === th);
 const parcoursTerrestre = () => (D.parcours || []).filter(x => x.face === 'terrestre').map(x => ({ ...x, perso: true }));
-const compoDeParcours = x => ({ face: x.face || 'celeste', induction: x.induction || '', sign: x.sign || '', renfo: x.renfo || '', approf: x.approf || '', voyage: (x.voyage || []).filter(id => brique(id)), protocole: '', retour: x.retour || '', safe: x.safe || '', theme: x.perso ? (x.th || '') : 'anterieures', liaisons: {}, clientId: '', pour: '', parcours: x.id, titre: x.nom });
+const compoDeParcours = x => ({ face: x.face || 'celeste', inductions: listeDe(x, 'induction'), approfs: listeDe(x, 'approf'), induction: x.induction || '', sign: x.sign || '', renfo: x.renfo || '', approf: x.approf || '', voyage: (x.voyage || []).filter(id => brique(id)), protocole: '', retour: x.retour || '', safe: x.safe || '', theme: x.perso ? (x.th || '') : 'anterieures', liaisons: {}, clientId: '', pour: '', parcours: x.id, titre: x.nom });
 function carteParcours(x) {
-  const c = compoDeParcours(x), n = [c.induction, c.sign, c.renfo, c.approf, ...c.voyage, c.retour].filter(id => brique(id)).length;
+  const c = compoDeParcours(x), n = [...c.inductions, c.sign, c.renfo, ...c.approfs, ...c.voyage, c.retour].filter(id => brique(id)).length;
   return '<button class="carte" data-a="ouvrirparcours" data-id="' + x.id + '"' + (x.perso ? ' data-long="parcours"' : '') + '><div class="int"><div><div class="nom">' + esc(x.nom) + '</div><div class="sous">Parcours · ' + n + ' briques · ≈ ' + dureeCompo(c) + ' min</div></div><span class="fl">›</span></div></button>';
 }
 {
@@ -6652,8 +7161,10 @@ function majChrono() {
   chrono.textContent = min + ' min' + (prevue ? ' / ≈ ' + prevue + ' min' : '');
   chrono.classList.remove('cache');
   chrono.classList.toggle('terre', !!vue.p.terre);
+  chrono.classList.toggle('atteint', !!prevue && min >= prevue); // version 25 : doré à la durée prévue, sans clignoter
+  { const pil = document.getElementById('enrpill'); chrono.classList.toggle('haut', !!pil && !pil.classList.contains('cache')); } // au-dessus de la pastille d'enregistrement
 }
-setInterval(majChrono, 5000);
+setInterval(majChrono, 1000); // version 25 : affiché dès le départ
 
 // ----- Questions des vies antérieures : une carte de cases, rangées par moment de la vie -----
 const RANGS_Q = [['Arrivée', ['qcorps', 'qlieu', 'qchez', 'qqui']], ['La vie', ['qpers', 'qderoule', 'qdecis']], ['La fin', ['qfin', 'qmort']], ['Après', ['qbilan', 'qsoi']]];
@@ -6739,6 +7250,82 @@ document.addEventListener('click', ev => {
       return aller('atelier', { face: compo.face });
     }
     case 'sesmots': return formMots(vue.p.id);
+  }
+});
+
+// ---------- Version 25 ----------
+// La Bibliothèque : avec le filtre « Inductions », les trois petits titres, puis les tiennes, puis le reste de la rubrique
+const groupeBiblio = n => { const b = n.k === 'b' ? brique(n.id) : null; if (!b || b.type !== 'induction') return 'Autres'; const g = INDUCTIONS_GROUPES.find(x => x[1].includes(b.id)); return g ? g[0] : 'Mes inductions'; };
+function mosaiqueBiblio(l, rech, carte) {
+  if (filtreDiv !== 'Inductions' || rech) return '<div class="mosaique">' + l.map(carte).join('') + '</div>';
+  const groupes = [];
+  for (const n of l) { const t = groupeBiblio(n); let g = groupes[groupes.length - 1]; if (!g || g[0] !== t) groupes.push(g = [t, []]); g[1].push(n); }
+  return groupes.map(([t, ns]) => '<div class="sous-et">' + esc(t) + '</div><div class="mosaique">' + ns.map(carte).join('') + '</div>').join('');
+}
+// La poignée de main n'est plus qu'un jeu : sa fiche pratique s'ouvre depuis le jeu
+{
+  const jeuOrig = VUES.jeu;
+  VUES.jeu = p => {
+    let h = jeuOrig(p);
+    const id = p.id || '';
+    if (!id.startsWith('u:') && !id.startsWith('b:') && brique(id) && texteFiche(id)) h = h.replace('<button class="pastille" data-a="modifjeuo" data-id="' + id + '">Modifier</button>', m => '<button class="pastille" data-a="fichejeu" data-id="' + id + '">Fiche pratique</button>' + m);
+    return h;
+  };
+}
+// « Le fil de ses vies » : ses vies par époque, ce qui revient d'une vie à l'autre, les déblocages, et « Ce qui relie » (écrit par toi)
+const ROMAINS_V = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+const romainVersNombre = r => { let n = 0; const t = String(r).toUpperCase(); for (let i = 0; i < t.length; i++) { const v = ROMAINS_V[t[i]], w = ROMAINS_V[t[i + 1]] || 0; if (!v) return 0; n += v < w ? -v : v; } return n; };
+// L'année trouvée dans l'époque (texte libre) : « vers 1300 », « 2000 av. J.-C. », « XIIe siècle », « 12e siècle » ; sinon, à la fin
+function anneeVie(v) {
+  const t = String(v.epoque || ''), av = /av(\.|ant)?\s*(j|notre)/i.test(t), sg = n => av ? -n : n;
+  let m = t.match(/(\d{1,2})\s*(?:e|er|ère|ème|eme)\s+si[eè]cle/i);
+  if (m) return sg((Number(m[1]) - 1) * 100 + 50);
+  m = t.match(/\b([IVXLC]+)\s*(?:e|er|ère|ème|eme)?\s+si[eè]cle/i);
+  if (m && romainVersNombre(m[1])) return sg((romainVersNombre(m[1]) - 1) * 100 + 50);
+  m = t.match(/\d{1,4}/);
+  return m ? sg(Number(m[0])) : null;
+}
+const viesParEpoque = c => viesDe(c).map((v, i) => ({ v, a: anneeVie(v), i })).sort((x, y) => (x.a == null) - (y.a == null) || (x.a - y.a) || (x.i - y.i)).map(x => x.v);
+VUES.filvies = p => {
+  fond('ciel');
+  const c = client(p.id); if (!c) return VUES.clients();
+  const vies = viesDe(c), parEp = viesParEpoque(c);
+  const ep = v => v.epoque || 'Époque inconnue', ligne1 = t => { const x = String(t || '').split('\n')[0].trim(); return x.length > 90 ? x.slice(0, 90) + '…' : x; };
+  let h = barre('Le fil de ses vies') + '<div class="page"><div class="heros" style="margin-bottom:14px"><div class="surtitre">' + esc(nomClient(c)) + '</div><div class="titre" style="font-size:calc(38px * var(--taille2))">Le fil de ses vies</div></div>';
+  if (!vies.length) return h + '<div class="vide">Aucune vie notée pour l\'instant.</div></div>';
+  h += '<div class="etiquette">Ses vies, par époque</div><div class="fil-b">' + parEp.map(v => '<button class="fil-l" data-a="vie" data-id="' + v.id + '"><span class="fe">' + esc(ep(v)) + '</span><span class="ft">' + esc([v.lieu, ligne1(v.identite)].filter(Boolean).join(' · ') || '—') + '</span><span class="fm">' + esc(v.emotion || '') + '</span></button>').join('') + '</div>';
+  h += '<div class="etiquette">Ce qui revient</div>';
+  const emos = parEp.filter(v => v.emotion);
+  h += '<div class="sous-et">Les émotions</div>' + (emos.length ? '<div class="fil-c">' + emos.map(v => '<div><small>' + esc(ep(v)) + '</small><b>' + esc(v.emotion) + '</b></div>').join('') + '</div>' : '<div class="discret" style="margin-bottom:12px">Aucune émotion notée.</div>');
+  const pers = (c.personnes || []).map(x => ({ x, l: parEp.filter(v => (v.reconnus || {})[x.id]) })).filter(o => o.l.length);
+  h += '<div class="sous-et">Les personnages de sa vie actuelle</div>' + (pers.length ? pers.map(o => '<div class="fil-p"><div class="n">' + esc(o.x.prenom || 'Personnage') + (o.x.lien ? ' <small>' + esc(o.x.lien) + '</small>' : '') + '</div><div class="r">' + o.l.map(v => '<em>' + esc(ep(v)) + '</em> : ' + esc(v.reconnus[o.x.id])).join('<br>') + '</div></div>').join('') : '<div class="discret" style="margin-bottom:12px">Aucun personnage reconnu pour l\'instant.</div>');
+  const debs = vies.filter(v => v.deblocage);
+  h += '<div class="etiquette">Les déblocages, dans l\'ordre des séances</div>' + (debs.length ? debs.map(v => '<div class="fil-p"><div class="r" style="margin-top:0"><em>' + esc(v.date ? dateCourte(v.date) : 'Séance non précisée') + ' · ' + esc(ep(v)) + '</em></div><div class="r" style="white-space:pre-line">' + esc(v.deblocage) + '</div></div>').join('') : '<div class="discret" style="margin-bottom:12px">Aucun déblocage noté.</div>');
+  h += '<div class="etiquette">Ce qui relie</div>' + (c.relie ? '<div class="bloc fil-relie">' + esc(c.relie) + '</div>' : '<div class="discret" style="margin-bottom:10px">Ce que tu vois revenir d\'une vie à l\'autre, avec tes mots.</div>') + '<button class="btn large" data-a="relie">' + (c.relie ? 'Modifier' : 'Écrire') + '</button>';
+  return h + '</div>';
+};
+// Actions de la version 25
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a, d = el.dataset;
+  const garde = () => { const y = scrollY; rendre(); window.scrollTo(0, y); };
+  switch (a) {
+    case 'lajoute': case 'lmonte': case 'ldescend': case 'lretire': {
+      if (!compo || !LISTES[d.t]) return;
+      const l = listeDe(compo, d.t), i = Number(d.i);
+      if (a === 'lajoute') { if (l.includes(d.id)) l.splice(l.indexOf(d.id), 1); else if (l.length >= MAX_LISTE) return toast(MAX_TXT[d.t]); else l.push(d.id); }
+      else if (a === 'lretire') l.splice(i, 1);
+      else { const j = a === 'lmonte' ? i - 1 : i + 1; if (j >= 0 && j < l.length) [l[i], l[j]] = [l[j], l[i]]; }
+      compo[LISTES[d.t]] = l; syncListes(compo); garderCompo(); return garde();
+    }
+    case 'fichejeu': return brique(d.id) && ouvrirFiche([d.id], 0, null, true);
+    case 'filvies': return aller('filvies', { id: d.id });
+    case 'relie': {
+      const c = client(vue.p.id); if (!c) return;
+      return ouvrir('Ce qui relie', '<div class="discret" style="margin:-6px 0 12px;line-height:1.5">Ce que tu vois revenir d\'une vie à l\'autre. Reste dans sa fiche, jamais dans le PDF.</div>' + champ('crelie', 'Ce qui relie ses vies', c.relie || '', 'textarea', 'style="min-height:38vh"') + boutonsForm(false), {
+        ok() { c.relie = document.getElementById('crelie').value.trim(); enregistrer(); fermer(); rendre(); toast('Enregistré'); }
+      });
+    }
   }
 });
 
