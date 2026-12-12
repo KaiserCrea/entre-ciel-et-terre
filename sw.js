@@ -1,5 +1,5 @@
 // Entre Ciel et Terre — fonctionnement hors ligne
-const VERSION = 'ect-v25';
+const VERSION = 'ect-v26';
 const FICHIERS = [
   './',
   './index.html',
@@ -12,8 +12,16 @@ const FICHIERS = [
   './polices/lora-italique.ttf'
 ];
 
+// Version 26 : à chaque mise à jour, les fichiers sont repris sur le serveur, jamais dans le cache du navigateur
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(VERSION)
+      .then(c => Promise.all(FICHIERS.map(u => fetch(u, { cache: 'reload' }).then(rep => {
+        if (!rep.ok) throw new Error(u);
+        return c.put(u, rep);
+      }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', e => {
@@ -42,10 +50,10 @@ self.addEventListener('fetch', e => {
 
   if (url.origin !== location.origin) return;
 
-  // Appli : d'abord le cache, puis mise à jour en arrière-plan
+  // Appli : d'abord le cache, puis mise à jour en arrière-plan (version 26 : les fichiers sont vérifiés auprès du serveur)
   e.respondWith(
     caches.open(VERSION).then(c => c.match(req, { ignoreSearch: true }).then(enCache => {
-      const reseau = fetch(req).then(rep => {
+      const reseau = (req.mode === 'navigate' ? fetch(req) : fetch(req, { cache: 'no-cache' })).then(rep => {
         if (rep.ok) c.put(req, rep.clone());
         return rep;
       }).catch(() => enCache || c.match('./index.html'));
